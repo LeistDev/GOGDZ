@@ -2,10 +2,145 @@
 <resources>
     <string name="app_name">GOGDZ</string>
 
+    <!-- Общие -->
+    <string name="common_back">Назад</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_loading">Загрузка…</string>
+    <string name="common_cancel">Отменить</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_clear">Очистить</string>
+    <string name="common_close">Закрыть</string>
+
+    <!-- Ошибки -->
+    <string name="error_network">Нет подключения к интернету</string>
+    <string name="error_source">Источник временно недоступен</string>
+    <string name="error_parse">Не удалось разобрать страницу источника</string>
+    <string name="error_not_found">Страница не найдена</string>
+    <string name="error_unknown">Не удалось загрузить данные</string>
+    <string name="error_textbook_missing">Не удалось открыть учебник</string>
+    <string name="error_task_missing">Не удалось открыть задание</string>
+    <string name="error_no_solution">Решение не найдено</string>
+    <string name="error_online_only">Доступно только онлайн</string>
+
+    <!-- Главная -->
+    <string name="home_choose">Выберите решебник</string>
+    <string name="home_continue">Продолжить</string>
+    <string name="home_favorites">Избранное</string>
+    <string name="home_settings">Настройки</string>
+    <string name="home_about">О приложении</string>
+    <string name="home_disclaimer">Неофициальный клиент. Материалы принадлежат их правообладателям.</string>
+    <string name="home_continue_task">Задание %1$s</string>
+    <string name="home_continue_textbook">Учебник</string>
+
+    <!-- Каталог -->
+    <string name="grades_title">Класс</string>
+    <string name="grades_grade">%1$d класс</string>
+    <string name="subjects_title">Предмет</string>
+    <string name="textbooks_title">Учебники</string>
+    <string name="textbooks_empty">Здесь пока нет учебников</string>
+    <string name="meta_authors">Авторы: %1$s</string>
+    <string name="meta_year">Год: %1$s</string>
+    <string name="meta_type">Тип: %1$s</string>
+    <string name="meta_part">Часть: %1$s</string>
+    <string name="meta_publisher">Издательство: %1$s</string>
+    <string name="meta_series">Серия: %1$s</string>
+    <string name="favorite_add">В избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+
+    <!-- Офлайн -->
+    <string name="offline_download">Скачать офлайн</string>
+    <string name="offline_downloading">Скачивается…</string>
+    <string name="offline_waiting">Ожидает сеть</string>
+    <string name="offline_done">Скачано</string>
+    <string name="offline_error">Ошибка</string>
+    <string name="offline_delete">Удалить с часов</string>
+    <string name="offline_progress">%1$d / %2$d</string>
+    <string name="offline_size">Размер: %1$s</string>
+    <string name="offline_delete_confirm">Удалить учебник с часов?</string>
+    <string name="offline_delete_all_confirm">Удалить все скачанные учебники?</string>
+    <plurals name="tasks_total">
+        <item quantity="one">Заданий: %1$d</item>
+        <item quantity="few">Заданий: %1$d</item>
+        <item quantity="many">Заданий: %1$d</item>
+        <item quantity="other">Заданий: %1$d</item>
+    </plurals>
+    <plurals name="textbooks_total">
+        <item quantity="one">%1$d учебник</item>
+        <item quantity="few">%1$d учебника</item>
+        <item quantity="many">%1$d учебников</item>
+        <item quantity="other">%1$d учебника</item>
+    </plurals>
+    <plurals name="tasks_found">
+        <item quantity="one">%1$d задание</item>
+        <item quantity="few">%1$d задания</item>
+        <item quantity="many">%1$d заданий</item>
+        <item quantity="other">%1$d задания</item>
+    </plurals>
+
+    <!-- Уведомление загрузки -->
     <string name="download_channel_name">Скачивание учебников</string>
     <string name="download_channel_description">Прогресс офлайн-загрузки учебников</string>
     <string name="download_notification_title">Скачивание: %1$s</string>
     <string name="download_progress">%1$d / %2$d</string>
     <string name="download_progress_preparing">Подготовка…</string>
     <string name="cancel">Отменить</string>
+
+    <!-- Учебник -->
+    <string name="textbook_title">Учебник</string>
+    <string name="filter_hint">Номер задания</string>
+    <string name="filter_clear">Очистить фильтр</string>
+    <string name="textbook_nothing_found">Ничего не найдено</string>
+
+    <!-- Задание -->
+    <string name="task_condition">Условие</string>
+    <string name="task_solution">Решение</string>
+    <string name="task_source">Источник: %1$s</string>
+    <string name="task_open_original">Открыть оригинал</string>
+    <string name="task_prev">Предыдущее задание</string>
+    <string name="task_next">Следующее задание</string>
+    <string name="task_image_description">Изображение решения %1$d</string>
+    <string name="task_link_copied">Ссылка скопирована в буфер обмена</string>
+    <string name="task_viewer_page">%1$d / %2$d</string>
+
+    <!-- Избранное -->
+    <string name="favorites_title">Избранное</string>
+    <string name="favorites_textbooks">Учебники</string>
+    <string name="favorites_tasks">Задания</string>
+    <string name="favorites_empty">Пока пусто. Добавляйте учебники и задания звёздочкой.</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="settings_auto_download">Скачивать избранные учебники</string>
+    <string name="settings_mobile_downloads">Скачивать по мобильной сети</string>
+    <string name="settings_downloaded_textbooks">Скачанные учебники</string>
+    <string name="settings_clear_cache">Очистить кэш</string>
+    <string name="settings_clear_history">Очистить историю</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_cache_size">Занято: %1$s</string>
+    <string name="settings_clear_cache_confirm">Очистить кэш?</string>
+    <string name="settings_clear_history_confirm">Очистить историю?</string>
+    <string name="settings_cache_cleared">Кэш очищен</string>
+    <string name="settings_history_cleared">История очищена</string>
+
+    <!-- Скачанные учебники -->
+    <string name="downloads_title">Скачанные учебники</string>
+    <string name="downloads_empty">На часах пока нет скачанных учебников.</string>
+    <string name="downloads_clear_all">Очистить всё</string>
+    <string name="downloads_delete">Удалить</string>
+    <string name="downloads_completed">Скачано: %1$s</string>
+
+    <!-- О приложении -->
+    <string name="about_title">О приложении</string>
+    <string name="about_description">Неофициальный open-source клиент ГДЗ для Wear OS</string>
+    <string name="about_disclaimer">Приложение не аффилировано с сайтами-источниками и правообладателями. Все материалы принадлежат их правообладателям. Приложение не хранит контент на сервере и показывает ссылку на оригинал.</string>
+    <string name="about_sources_title">Источники</string>
+    <string name="about_source_gdz">gdz.ru — ГДЗ.ру</string>
+    <string name="about_license">Лицензия MIT</string>
+    <string name="about_fonts">Шрифты OpenMono и Inter — SIL Open Font License 1.1</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_repo">Репозиторий на GitHub</string>
 </resources>
