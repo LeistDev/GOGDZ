@@ -81,6 +81,72 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 | `installing-and-managing-apps` | `adb install`, `pm clear`, сброс состояния приложения |
 | `connecting-to-devices` | Подключение часов/эмулятора по USB/Wi-Fi, `adb devices` |
 
+## Когда и какие скиллы активировать
+
+Полная матрица, анти-триггеры и пошаговые сценарии — в `AGENTS.md`, раздел 12.2. Ниже рабочая шпаргалка для быстрого выбора.
+
+### Протокол активации
+
+1. В начале любой задачи загрузи `gogdz-project` (если ещё не загружен) и прочитай `AGENTS.md`.
+2. Определи сигналы задачи (файлы, API, симптомы, формулировка) и найди строку в таблице ниже.
+3. Вызови инструмент `skill` с точным ID основного скилла **до** редактирования кода: `skill({ id: "<id>" })`. Краткого описания в списке недостаточно — нужен полный `SKILL.md`.
+4. Если скилл требует прочитать `references/*.md` для твоего случая — прочитай их до изменений.
+5. Вторичные скиллы подключай по мере появления сигналов (тест, манифест, jank, устройство). Обычно хватает 1–3 скиллов, максимум 4–5.
+6. Если ни один скилл не подходит (парсер, docs, кастомная логика) — работай по `AGENTS.md` и этому скиллу, не подгоняй задачу под случайный скилл.
+7. При конфликте побеждает `AGENTS.md`; если отклонил совет скилла — коротко отметь это в отчёте.
+
+### Быстрая матрица «сигнал → скиллы»
+
+| Сигналы задачи | Активировать |
+|---|---|
+| Любая задача в репозитории | `gogdz-project` + `AGENTS.md` |
+| Сборка, запуск, установка APK, эмулятор/часы, `android layout`/`screen`, preview, `android analyze`, официальные доки | `android-cli` |
+| Wear OS UI: экран под часы, круглый экран, `TransformingLazyColumn`/`ScalingLazyColumn`, `ScreenScaffold`, `AppScaffold`, `EdgeButton`, rotary/bezel, ambient, Wear-навигация | `compose-state-and-effects`, затем **явно** `wear-compose-m3` (только API) |
+| Состояние/эффекты Compose: `UiState`, state hoisting, `rememberSaveable`, `LaunchedEffect`/`DisposableEffect`, сбор Flow в UI, фокус | `compose-state-and-effects` (+ `kotlin-concurrency-and-flow`, `compose-focus-navigation` по сигналу) |
+| Компоненты и дизайн-система: новый компонент, `modifier`, слоты, кнопки/карточки/чипы, токены OpenCode | `compose-component-design` (+ `compose-animations`, `compose-ui-testing-patterns` по сигналу) |
+| Лаги/рекомпозиции/stability/deferred reads/backward write/lazy-layouts | `jetpack-compose-performance` + `compose-performance` |
+| Анимации: `AnimatedVisibility`, `animate*AsState`, `Crossfade`, `updateTransition` | `compose-animations` |
+| Фокус, D-pad, клавиатура, доступность фокуса | `compose-focus-navigation` |
+| Корутины/Flow: `viewModelScope`, `StateFlow`/`SharedFlow`, `Channel`, `stateIn`, отмена, `Dispatchers`, WorkManager-корутины | `kotlin-concurrency-and-flow` |
+| Kotlin API/ветвления: `sealed`, `when`, smart casts, value/data classes, фабрики, `SourceAdapter` | `kotlin-api-design` + `kotlin-control-flow` |
+| Манифест, разрешения, `POST_NOTIFICATIONS`, foreground service, exported, IPC | `android-permissions-security` |
+| ANR, зависания, блокировки main thread, ANR-трейсы | `anr-audit-and-fix` |
+| R8/ProGuard/keep-правила/`minifyRelease`/размер release-APK | `r8-analyzer` |
+| Тесты: что тестировать и edge cases | `choosing-what-to-test` |
+| Тесты: fake/mock/stub/spy/Robolectric shadow | `picking-test-doubles` |
+| Тесты: JUnit4, `AndroidJUnit4`, `MainDispatcherRule`, Truth | `configuring-junit4-on-android` |
+| Тесты корутин: `runTest`, `TestScope`, `advanceUntilIdle`, `viewModelScope` | `testing-coroutines-with-runtest` |
+| Тесты Flow: `StateFlow`/`SharedFlow`, Turbine, `awaitItem` | `testing-flows-with-turbine` |
+| Тесты Compose: зависимости, `ui-test-manifest`, `createComposeRule` не резолвится | `configuring-test-dependencies` |
+| Тесты Compose: rule vs `runComposeUiTest`, host vs device | `choosing-test-rule-vs-runtest` + `setting-up-host-vs-device-tests` |
+| Тесты Compose: структура теста, hoisted state, `runOnIdle`, `testTag`, превью | `structuring-a-compose-test` + `compose-ui-testing-patterns` |
+| Тесты Compose: списки / `rememberSaveable` / поиск узлов / ассерты | `testing-lazy-lists` / `testing-state-restoration` / `finding-nodes-by-tag-text-content` / `asserting-node-state-and-text` |
+| ADB: подключение часов/эмулятора, `adb devices`, unauthorized/offline, Wi-Fi debugging | `connecting-to-devices` |
+| Установка/сброс приложения, `adb install`, `pm clear`, `pm grant` | `installing-and-managing-apps` |
+| Логи устройства, `adb logcat`, разбор падения | `extracting-logs-with-logcat` |
+| Парсер gdz.ru, `SourceAdapter`, OkHttp/Jsoup, фикстуры, `robots.txt`, кэш, офлайн-загрузка, WorkManager | Спецскилла нет: `gogdz-project` + `AGENTS.md` §5.5–5.8; по сигналу `kotlin-api-design`/`kotlin-control-flow`/`kotlin-concurrency-and-flow` и тестовые скиллы; сборка — `android-cli` |
+| CI, релиз, подпись APK, GitHub Actions, тег `vX.Y.Z` | `gogdz-project` + `AGENTS.md` §8; `android-cli`, при необходимости `r8-analyzer`, `android-permissions-security` |
+| Документация, `AGENTS.md`, README, скиллы/правила | `gogdz-project` |
+
+### Анти-триггеры
+
+- `wear-compose-m3` — никогда не авто-вызов; только явно под Wear API и без его M3-темы/`MaterialTheme`/`ColorScheme`/дефолтов.
+- `jetpack-compose-performance` / `compose-performance` — не для обычной вёрстки без симптома/запроса; это диагностика.
+- `r8-analyzer` — не для debug-сборки; только R8/keep/размер release; код не меняет, отчёт строгий.
+- `anr-audit-and-fix` — не для обычных крашей/jank; только ANR/main-thread.
+- Тестовые скиллы — не все 16 сразу; подключай по типу теста.
+- `android-cli` — не для правки доков/текста; только когда нужны Android-команды/устройство/preview/доки.
+- `gradle-run`, `delegation`, `testing-setup` не установлены — не вызывай и не ставь без необходимости.
+- Любой сторонний скилл не отменяет запреты `AGENTS.md` (backend, WebView, реклама, трекинг, аккаунты, AI-ответы, чужие логотипы, Hilt, M3-тема, лишние разрешения, обход защит).
+
+### Быстрые сценарии
+
+- **Новый экран Wear OS:** `gogdz-project` → `compose-state-and-effects` + `compose-component-design` → явно `wear-compose-m3` (API) → `kotlin-concurrency-and-flow` (если данные) → тестовые скиллы по типу теста → `android-cli` для сборки/preview.
+- **Парсер gdz.ru:** `gogdz-project` + `AGENTS.md` §5.5–5.6 → `kotlin-control-flow`/`kotlin-api-design` (если модели) → `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` → `android-cli` для сборки.
+- **Офлайн-загрузка/WorkManager/уведомление:** `gogdz-project` → `kotlin-concurrency-and-flow` + `android-permissions-security` → тестовые скиллы → ADB-скиллы и `android-cli` на устройстве.
+- **Лаги/рекомпозиции:** `gogdz-project` → `jetpack-compose-performance` + `compose-performance` → явно `wear-compose-m3` (Wear-списки) → `android-cli` для профилирования; `anr-audit-and-fix` только при ANR.
+- **Релиз/R8:** `gogdz-project` + `AGENTS.md` §8 → `android-cli` → `r8-analyzer` (если нужен аудит R8/размера) → `android-permissions-security` (если манифест).
+
 ## Особые правила для скиллов
 
 ### `wear-compose-m3` — только справочник по API
