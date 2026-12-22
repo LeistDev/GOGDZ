@@ -24,6 +24,30 @@
       "source": "android/skills",
       "sourceType": "github"
     },
+    "asserting-node-state-and-text": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "4655ba34fc1bd86b66b864a683ff1b2304d908b1c26f8378a70afd1b9e459b75",
+      "installMode": "copy",
+      "skillPath": "compose/assertions/asserting-node-state-and-text/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "choosing-test-rule-vs-runtest": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "b0e3fa6833860959dfbf2c1fe8a960908e3413759a8015cbcf324b6b8a6e6b2a",
+      "installMode": "copy",
+      "skillPath": "compose/setup/choosing-test-rule-vs-runtest/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "choosing-what-to-test": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "242fea790c1adcd26da048b1697d236536e680b67ea359421f7e5d3cd3ba4bbd",
+      "installMode": "copy",
+      "skillPath": "fundamentals/concepts/choosing-what-to-test/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
     "compose-animations": {
       "commit": "a06a4ed82f32257fbbd597778c686fe81a6da2b4",
       "computedHash": "68acb77046efe5c8f1006e0466963a694b026ba16086a0ef54f87266b9f81f30",
@@ -72,6 +96,54 @@
       "source": "chrisbanes/skills",
       "sourceType": "github"
     },
+    "configuring-junit4-on-android": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "d114d3ccbdc534c53c2f0161b8d92511bb7c711ab9beba49bb18521c31ff47f6",
+      "installMode": "copy",
+      "skillPath": "jvm-tests/runner/configuring-junit4-on-android/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "configuring-test-dependencies": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "be6511f9c90daf202fcc295ba60d37ffa665f991a1f1caa6e40e8ea4286139c4",
+      "installMode": "copy",
+      "skillPath": "compose/setup/configuring-test-dependencies/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "connecting-to-devices": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "d13efc6e33b21327ca270d1ceb09efba8ca4fe2f744e848fb1158cce1dfa1c5e",
+      "installMode": "copy",
+      "skillPath": "adb/devices/connecting-to-devices/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "extracting-logs-with-logcat": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "3b43a052559b8e35105b8235c80847839a0f2662b10ee9594c561f5fee94adbc",
+      "installMode": "copy",
+      "skillPath": "adb/observability/extracting-logs-with-logcat/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "finding-nodes-by-tag-text-content": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "762f1c4f1d63e1e7f8bb592e9c994ae8298700a36f609eea100b0e9c23d29ac6",
+      "installMode": "copy",
+      "skillPath": "compose/finders/finding-nodes-by-tag-text-content/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "installing-and-managing-apps": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "e9e1d0dace7b8ed408bbe7442c5e243003e9da2ac803aef81f71d901a44a5423",
+      "installMode": "copy",
+      "skillPath": "adb/apps/installing-and-managing-apps/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
     "jetpack-compose-performance": {
       "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
       "computedHash": "22e1854b3bd77e3619c1ccc72137bc13b338b474839e8e81409707933411b61a",
@@ -104,12 +176,68 @@
       "source": "chrisbanes/skills",
       "sourceType": "github"
     },
+    "picking-test-doubles": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "49363da1ae332849fe803e91bfa6c3304e696acdaa888f0474b7d0b99b755e17",
+      "installMode": "copy",
+      "skillPath": "fundamentals/doubles/picking-test-doubles/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
     "r8-analyzer": {
       "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
       "computedHash": "eb942c0d84fc4022878f040dceb11be044d9ce8a8cf5d14bf5aebed867a3ac96",
       "installMode": "copy",
       "skillPath": "performance/r8-analyzer/SKILL.md",
       "source": "android/skills",
+      "sourceType": "github"
+    },
+    "setting-up-host-vs-device-tests": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "cd75d62a2b89bdf2c6f4cbb2287cc3bf58b47f5ea372b15c8e7807c2bb0e23ed",
+      "installMode": "copy",
+      "skillPath": "compose/setup/setting-up-host-vs-device-tests/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "structuring-a-compose-test": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "de460eae62cfa4858c062d2eaf8b06bce76c57d70dc26c920223e6450683da82",
+      "installMode": "copy",
+      "skillPath": "compose/patterns/structuring-a-compose-test/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "testing-coroutines-with-runtest": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "f85f7612b8fb549aa0aeb3e885235823dbba6030870d128ed3e23ecbcffa3638",
+      "installMode": "copy",
+      "skillPath": "jvm-tests/coroutines/testing-coroutines-with-runtest/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "testing-flows-with-turbine": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "b44237bcaacc5b17e5eb7b3c00ff32aea6a0f9b5aed8a02b8e3639c9b7796f54",
+      "installMode": "copy",
+      "skillPath": "jvm-tests/coroutines/testing-flows-with-turbine/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "testing-lazy-lists": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "e585c43e6cef4db3097058c9702f8745316cfc87aa1c35d1123016e5cf5bde64",
+      "installMode": "copy",
+      "skillPath": "compose/patterns/testing-lazy-lists/SKILL.md",
+      "source": "skydoves/android-testing-skills",
+      "sourceType": "github"
+    },
+    "testing-state-restoration": {
+      "commit": "8665ed59643c90eb1056a256a6ddec161aa1cfa1",
+      "computedHash": "1245ec954cb1c170c40aa0f1ed24252ab698657deceb4abd970ab9ff6992d7f2",
+      "installMode": "copy",
+      "skillPath": "compose/patterns/testing-state-restoration/SKILL.md",
+      "source": "skydoves/android-testing-skills",
       "sourceType": "github"
     },
     "wear-compose-m3": {
