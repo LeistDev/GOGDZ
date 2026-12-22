@@ -42,24 +42,11 @@ internal object GdzRuText {
     }
 
     fun normalizeLines(text: String): String {
-        val lines = text.replace("\r\n", "\n").replace('\r', '\n')
+        return text.replace("\r\n", "\n").replace('\r', '\n')
             .split('\n')
             .map { line -> line.replace('\u00A0', ' ').replace(inlineSpaces, " ").trim() }
-        val result = mutableListOf<String>()
-        var previousBlank = false
-        for (line in lines) {
-            if (line.isEmpty()) {
-                if (result.isNotEmpty() && !previousBlank) {
-                    result += ""
-                    previousBlank = true
-                }
-            } else {
-                result += line
-                previousBlank = false
-            }
-        }
-        while (result.lastOrNull() == "") result.removeAt(result.lastIndex)
-        return result.joinToString("\n")
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
     }
 
     fun stripLabel(fullText: String, labelText: String): String {
