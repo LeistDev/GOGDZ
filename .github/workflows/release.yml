@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Подписанный release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Проверить тег и секреты подписи
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Тег ${GITHUB_REF_NAME} не соответствует SemVer vX.Y.Z"
+            exit 1
+          fi
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Не задан секрет ${name}: релиз не может быть подписан"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Установить платформу и build-tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Подготовить keystore из секретов
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.jks
+          umask 077
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" > keystore.properties
+
+      - name: Права на Gradle wrapper
+        run: chmod +x ./gradlew
+
+      - name: Сборка подписанного release APK
+        env:
+          VERSION_NAME: ${{ env.VERSION }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain
+
+      - name: Проверить подпись и подготовить файлы релиза
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Release APK не найден"
+            exit 1
+          fi
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          cp "$APK" "gogdz-${VERSION}.apk"
+          sha256sum "gogdz-${VERSION}.apk" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Удалить временные секреты
+        if: always()
+        run: rm -f keystore.properties release.jks
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GOGDZ ${{ env.VERSION }}
+          draft: false
+          prerelease: false
+          body: |
+            GOGDZ ${{ env.VERSION }} — неофициальный open-source клиент ГДЗ для Wear OS.
+
+            - APK: `gogdz-${{ env.VERSION }}.apk`
+            - Контрольная сумма: `SHA256SUMS.txt`
+            - Минимальная версия: Wear OS 3.0 (Android 11, API 30), цель — API 36.
+            - Проверки: JVM unit-тесты и подписанная release-сборка; проверка на устройстве выполняется отдельно на реальных Samsung Galaxy Watch 7 через `adb`.
+          files: |
+            gogdz-${{ env.VERSION }}.apk
+            SHA256SUMS.txt
