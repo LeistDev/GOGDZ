@@ -17,8 +17,6 @@
     <string name="error_parse">Не удалось разобрать страницу источника</string>
     <string name="error_not_found">Страница не найдена</string>
     <string name="error_unknown">Не удалось загрузить данные</string>
-    <string name="error_textbook_missing">Не удалось открыть учебник</string>
-    <string name="error_task_missing">Не удалось открыть задание</string>
     <string name="error_no_solution">Решение не найдено</string>
     <string name="error_online_only">Доступно только онлайн</string>
 
@@ -65,19 +63,6 @@
         <item quantity="many">Заданий: %1$d</item>
         <item quantity="other">Заданий: %1$d</item>
     </plurals>
-    <plurals name="textbooks_total">
-        <item quantity="one">%1$d учебник</item>
-        <item quantity="few">%1$d учебника</item>
-        <item quantity="many">%1$d учебников</item>
-        <item quantity="other">%1$d учебника</item>
-    </plurals>
-    <plurals name="tasks_found">
-        <item quantity="one">%1$d задание</item>
-        <item quantity="few">%1$d задания</item>
-        <item quantity="many">%1$d заданий</item>
-        <item quantity="other">%1$d задания</item>
-    </plurals>
-
     <!-- Уведомление загрузки -->
     <string name="download_channel_name">Скачивание учебников</string>
     <string name="download_channel_description">Прогресс офлайн-загрузки учебников</string>
@@ -133,7 +118,6 @@
     <string name="downloads_empty">На часах пока нет скачанных учебников.</string>
     <string name="downloads_clear_all">Очистить всё</string>
     <string name="downloads_delete">Удалить</string>
-    <string name="downloads_completed">Скачано: %1$s</string>
 
     <!-- О приложении -->
     <string name="about_title">О приложении</string>

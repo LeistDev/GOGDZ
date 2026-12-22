@@ -131,7 +131,6 @@ fun HomeContent(
             }
         }
 
-        item { SectionLabel(stringResource(R.string.app_name)) }
         items(sources.size) { index ->
             val source = sources[index]
             OpenCodeCard(onClick = { onOpenSource(source.id.value) }) {

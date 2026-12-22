@@ -5,14 +5,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 import io.github.leistdev.gogdz.R
 
 fun openExternalUrl(context: Context, url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
     try {
         context.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
