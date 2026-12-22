@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GOGDZ</string>
+
+    <string name="download_channel_name">Скачивание учебников</string>
+    <string name="download_channel_description">Прогресс офлайн-загрузки учебников</string>
+    <string name="download_notification_title">Скачивание: %1$s</string>
+    <string name="download_progress">%1$d / %2$d</string>
+    <string name="download_progress_preparing">Подготовка…</string>
+    <string name="cancel">Отменить</string>
 </resources>
