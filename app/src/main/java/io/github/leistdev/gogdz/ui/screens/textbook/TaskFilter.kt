@@ -9,13 +9,32 @@ sealed interface TextbookBlock {
     data class TaskRow(val tasks: List<TaskSummary>) : TextbookBlock
 }
 
+/**
+ * Сопоставление метки задания с запросом. Чисто цифровой запрос ищется как подстрока,
+ * а запрос с точками/буквами — только с границы номера, чтобы «2.1» не находил «1.2.1».
+ */
+internal fun taskLabelMatches(label: String, query: String): Boolean {
+    val trimmed = query.trim()
+    if (trimmed.isEmpty()) return true
+    if (trimmed.all { it.isDigit() }) return label.contains(trimmed, ignoreCase = true)
+    var start = 0
+    while (start <= label.length - trimmed.length) {
+        val index = label.indexOf(trimmed, start, ignoreCase = true)
+        if (index < 0) return false
+        val previous = label.getOrNull(index - 1)
+        if (previous == null || (!previous.isDigit() && previous != '.')) return true
+        start = index + 1
+    }
+    return false
+}
+
 /** Фильтр по номеру задания: пустые разделы и подразделы скрываются. */
 fun filterTaskSections(sections: List<TaskSection>, query: String): List<TaskSection> {
     val trimmed = query.trim()
     if (trimmed.isEmpty()) return sections
 
     fun filterSection(section: TaskSection): TaskSection? {
-        val matchingTasks = section.tasks.filter { it.label.contains(trimmed, ignoreCase = true) }
+        val matchingTasks = section.tasks.filter { taskLabelMatches(it.label, trimmed) }
         val matchingSubsections = section.sections.mapNotNull(::filterSection)
         return if (matchingTasks.isEmpty() && matchingSubsections.isEmpty()) {
             null

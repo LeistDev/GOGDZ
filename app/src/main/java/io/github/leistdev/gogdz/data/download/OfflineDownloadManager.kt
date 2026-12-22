@@ -14,6 +14,7 @@ import io.github.leistdev.gogdz.data.local.db.OfflineTextbookEntity
 import io.github.leistdev.gogdz.data.repository.OfflineStrings
 import io.github.leistdev.gogdz.domain.model.OfflineStatus
 import io.github.leistdev.gogdz.domain.model.Textbook
+import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
 import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import java.util.concurrent.TimeUnit
@@ -30,10 +31,10 @@ class OfflineDownloadManager(
     private val settingsRepository: SettingsRepository,
     private val json: Json = JsonCodec.json,
     private val clock: () -> Long = System::currentTimeMillis,
-) {
+) : OfflineDownloadScheduler {
     private val appContext = context.applicationContext
 
-    suspend fun requestDownload(textbook: Textbook, replace: Boolean = false) {
+    override suspend fun requestDownload(textbook: Textbook, replace: Boolean) {
         val existing = offlineDao.getBook(textbook.id)
         if (existing?.status == OfflineStatus.DOWNLOADED.name && !replace) return
         val now = clock()
@@ -86,18 +87,18 @@ class OfflineDownloadManager(
     }
 
     /** Отмена активной или ожидающей загрузки: работа отменяется, частичные файлы и запись удаляются. */
-    suspend fun cancelDownload(textbookId: String) {
+    override suspend fun cancelDownload(textbookId: String) {
         workManager.cancelUniqueWork(workName(textbookId))
         offlineRepository.deleteOfflineTextbook(textbookId)
     }
 
     /** Удаление скачанного учебника с часов; избранное и история не затрагиваются. */
-    suspend fun deleteTextbook(textbookId: String) {
+    override suspend fun deleteTextbook(textbookId: String) {
         workManager.cancelUniqueWork(workName(textbookId))
         offlineRepository.deleteOfflineTextbook(textbookId)
     }
 
-    suspend fun clearAll() {
+    override suspend fun clearAll() {
         offlineDao.getAllBooks().forEach { book ->
             workManager.cancelUniqueWork(workName(book.textbookId))
         }
@@ -105,7 +106,7 @@ class OfflineDownloadManager(
     }
 
     /** Перепланирует ожидающие загрузки после смены настройки мобильной сети. */
-    suspend fun rescheduleWaiting() {
+    override suspend fun rescheduleWaiting() {
         val waiting = offlineDao.getBooksByStatus(OfflineStatus.WAITING_NETWORK.name)
         for (row in waiting) {
             val textbook = try {
@@ -115,11 +116,6 @@ class OfflineDownloadManager(
             }
             if (textbook != null) requestDownload(textbook, replace = true)
         }
-    }
-
-    /** Удаляет только офлайн-копию (например, избранного задания) вместе с файлами. */
-    suspend fun deleteFavoriteTaskCopy(taskId: String, fileStore: io.github.leistdev.gogdz.data.local.offline.OfflineFileStore) {
-        fileStore.deleteFavoriteTask(taskId)
     }
 
     companion object {

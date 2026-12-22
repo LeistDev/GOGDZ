@@ -2,9 +2,9 @@ package io.github.leistdev.gogdz.ui.screens.downloads
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.leistdev.gogdz.data.download.OfflineDownloadManager
 import io.github.leistdev.gogdz.domain.model.OfflineStatus
 import io.github.leistdev.gogdz.domain.model.OfflineTextbook
+import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
 import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +18,7 @@ data class DownloadsUiState(
 
 class DownloadsViewModel(
     offlineRepository: OfflineRepository,
-    private val downloadManager: OfflineDownloadManager,
+    private val downloadManager: OfflineDownloadScheduler,
 ) : ViewModel() {
 
     val state: StateFlow<DownloadsUiState> = offlineRepository.offlineTextbooks

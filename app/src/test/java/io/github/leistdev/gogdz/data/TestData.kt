@@ -52,6 +52,26 @@ object TestData {
         ),
     )
 
+    fun offlineDetail(
+        task: TaskSummary = task1,
+        primaryTitle: String = "Решебник 2026",
+        primaryImage: String = "file:///data/offline/2026.jpg",
+        onlineOnlyTitles: List<String> = emptyList(),
+    ): TaskDetail = TaskDetail(
+        id = task.id,
+        title = task.label,
+        condition = "Условие задания ${task.label}",
+        solutions = listOf(
+            SolutionVariant(
+                id = "${task.id}#v0",
+                title = primaryTitle,
+                blocks = listOf(SolutionBlock.Image(primaryImage)),
+            ),
+        ),
+        sourceUrl = task.url,
+        onlineOnlyVariantTitles = onlineOnlyTitles,
+    )
+
     fun detail(
         task: TaskSummary = task1,
         imageUrl: String = "https://gdz.ru/attachments/images/tasks/000/1.jpg",

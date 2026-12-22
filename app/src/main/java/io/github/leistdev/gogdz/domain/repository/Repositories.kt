@@ -84,3 +84,12 @@ interface CacheRepository {
     suspend fun cacheSizeBytes(): Long
     suspend fun clearCache()
 }
+
+/** Планировщик офлайн-загрузок, которым пользуются ViewModel-и и настройки. */
+interface OfflineDownloadScheduler {
+    suspend fun requestDownload(textbook: Textbook, replace: Boolean = false)
+    suspend fun cancelDownload(textbookId: String)
+    suspend fun deleteTextbook(textbookId: String)
+    suspend fun clearAll()
+    suspend fun rescheduleWaiting()
+}

@@ -2,7 +2,6 @@ package io.github.leistdev.gogdz.ui.screens.textbook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.leistdev.gogdz.data.download.OfflineDownloadManager
 import io.github.leistdev.gogdz.data.source.SourceException
 import io.github.leistdev.gogdz.data.source.SourceRegistry
 import io.github.leistdev.gogdz.domain.model.OfflineStatus
@@ -12,6 +11,7 @@ import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.CatalogRepository
 import io.github.leistdev.gogdz.domain.repository.FavoritesRepository
 import io.github.leistdev.gogdz.domain.repository.HistoryRepository
+import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
 import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import io.github.leistdev.gogdz.ui.common.UiError
@@ -44,7 +44,7 @@ class TextbookViewModel(
     private val offlineRepository: OfflineRepository,
     private val settingsRepository: SettingsRepository,
     private val historyRepository: HistoryRepository,
-    private val downloadManager: OfflineDownloadManager,
+    private val downloadManager: OfflineDownloadScheduler,
     private val textbookId: String,
 ) : ViewModel() {
 

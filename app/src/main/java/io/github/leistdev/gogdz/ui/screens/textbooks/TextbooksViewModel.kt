@@ -2,7 +2,6 @@ package io.github.leistdev.gogdz.ui.screens.textbooks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.leistdev.gogdz.data.download.OfflineDownloadManager
 import io.github.leistdev.gogdz.data.source.SourceException
 import io.github.leistdev.gogdz.data.source.SourceRegistry
 import io.github.leistdev.gogdz.domain.model.OfflineTextbook
@@ -10,6 +9,7 @@ import io.github.leistdev.gogdz.domain.model.Source
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.CatalogRepository
 import io.github.leistdev.gogdz.domain.repository.FavoritesRepository
+import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
 import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import io.github.leistdev.gogdz.ui.common.UiError
@@ -43,7 +43,7 @@ class TextbooksViewModel(
     private val favoritesRepository: FavoritesRepository,
     private val offlineRepository: OfflineRepository,
     private val settingsRepository: SettingsRepository,
-    private val downloadManager: OfflineDownloadManager,
+    private val downloadManager: OfflineDownloadScheduler,
     private val sourceId: String,
     private val gradeId: String,
     private val subjectId: String,

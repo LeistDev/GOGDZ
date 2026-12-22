@@ -2,11 +2,11 @@ package io.github.leistdev.gogdz.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.leistdev.gogdz.data.download.OfflineDownloadManager
 import io.github.leistdev.gogdz.domain.model.AppSettings
 import io.github.leistdev.gogdz.domain.model.ThemeMode
 import io.github.leistdev.gogdz.domain.repository.CacheRepository
 import io.github.leistdev.gogdz.domain.repository.HistoryRepository
+import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +28,7 @@ class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val cacheRepository: CacheRepository,
     private val historyRepository: HistoryRepository,
-    private val downloadManager: OfflineDownloadManager,
+    private val downloadManager: OfflineDownloadScheduler,
 ) : ViewModel() {
 
     private data class Content(
