@@ -23,6 +23,7 @@ interface CatalogRepository {
     suspend fun getTaskStructure(source: Source, textbook: Textbook): List<TaskSection>
     suspend fun getCachedStructure(textbookId: String): List<TaskSection>?
     suspend fun getCachedTextbook(textbookId: String): Textbook?
+    suspend fun saveTextbookSnapshot(textbook: Textbook)
 }
 
 interface TaskRepository {
