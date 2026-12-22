@@ -120,6 +120,7 @@ dependencies {
 
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.compose.navigation)
+    implementation(libs.navigation.compose)
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

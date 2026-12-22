@@ -64,7 +64,7 @@ class AppContainer(private val context: Context) {
     val sourceRegistry = SourceRegistry(listOf(GdzRuAdapter(htmlFetcher)))
 
     private val database = Room.databaseBuilder(context, GogdzDatabase::class.java, "gogdz.db")
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 
     val cacheDao: CacheDao = database.cacheDao()
