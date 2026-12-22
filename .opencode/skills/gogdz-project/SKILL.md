@@ -31,6 +31,15 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 - Если push не удался (нет прав, сети, авторизации) — сообщи пользователю точную ошибку и перечисли локальные коммиты, которые остались неотправленными.
 - Не делай `force-push` и не переписывай опубликованную историю без явной просьбы пользователя.
 
+## Железо и тестирование (правило пользователя)
+
+- Ноутбук пользователя — слабый **HP Pavilion g6**. **Эмулятор Android/Wear OS использовать нельзя:** не создавай и не запускай AVD, Android Emulator, Gradle Managed Devices и эмуляторные CI-раннеры; не предлагай эмулятор как способ проверки.
+- Все проверки, требующие запуска приложения (UI, instrumented-тесты, smoke, скриншоты, `adb logcat`, офлайн-загрузки, уведомления, поворотный безель), выполняются **только через `adb` на реальных Samsung Galaxy Watch 7** (Wear OS).
+- **JVM unit-тесты** (парсеры, репозитории, кэш/офлайн-логика, ViewModel, MockWebServer) запускаются через Gradle на ноутбуке/в CI без устройства и эмулятора; они обязательны и не заменяются ручной проверкой.
+- Robolectric и host-UI-тесты **не являются заменой** проверке на реальных часах: UI/instrumented-тесты пишем под `androidTest` и запускаем на Samsung Galaxy Watch 7 через `adb` (`adb devices` → `device`; `adb install`; `adb shell am instrument` / `connectedDebugAndroidTest`).
+- Если `adb devices` не показывает часы в состоянии `device` — device-проверка не выполнена: сообщи об этом пользователю и перечисли, что осталось проверить. Не подменяй её эмулятором и не выдумывай результаты.
+- Экономный режим для слабого ноутбука: точечные Gradle-задачи вместо `clean`, без параллельных тяжёлых сборок и одновременного запуска Android Studio/эмулятора.
+
 ## Карта установленных скиллов
 
 Сторонние скиллы лежат в `.agents/skills/` (устанавливаются через `npx.cmd skills add ... --agent opencode --copy -y --no-telemetry`, отслеживаются в `skills-lock.json`). Проектный скилл — `.opencode/skills/gogdz-project/SKILL.md`.
@@ -100,7 +109,7 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 | Сигналы задачи | Активировать |
 |---|---|
 | Любая задача в репозитории | `gogdz-project` + `AGENTS.md` |
-| Сборка, запуск, установка APK, эмулятор/часы, `android layout`/`screen`, preview, `android analyze`, официальные доки | `android-cli` |
+| Сборка, запуск, установка APK, реальные Samsung Galaxy Watch 7, `android layout`/`screen`, preview, `android analyze`, официальные доки | `android-cli` (эмулятор/AVD запрещены) |
 | Wear OS UI: экран под часы, круглый экран, `TransformingLazyColumn`/`ScalingLazyColumn`, `ScreenScaffold`, `AppScaffold`, `EdgeButton`, rotary/bezel, ambient, Wear-навигация | `compose-state-and-effects`, затем **явно** `wear-compose-m3` (только API) |
 | Состояние/эффекты Compose: `UiState`, state hoisting, `rememberSaveable`, `LaunchedEffect`/`DisposableEffect`, сбор Flow в UI, фокус | `compose-state-and-effects` (+ `kotlin-concurrency-and-flow`, `compose-focus-navigation` по сигналу) |
 | Компоненты и дизайн-система: новый компонент, `modifier`, слоты, кнопки/карточки/чипы, токены OpenCode | `compose-component-design` (+ `compose-animations`, `compose-ui-testing-patterns` по сигналу) |
@@ -113,17 +122,18 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 | ANR, зависания, блокировки main thread, ANR-трейсы | `anr-audit-and-fix` |
 | R8/ProGuard/keep-правила/`minifyRelease`/размер release-APK | `r8-analyzer` |
 | Тесты: что тестировать и edge cases | `choosing-what-to-test` |
-| Тесты: fake/mock/stub/spy/Robolectric shadow | `picking-test-doubles` |
+| Тесты: fake/mock/stub/spy/Robolectric shadow | `picking-test-doubles` (Robolectric не заменяет реальные часы) |
 | Тесты: JUnit4, `AndroidJUnit4`, `MainDispatcherRule`, Truth | `configuring-junit4-on-android` |
 | Тесты корутин: `runTest`, `TestScope`, `advanceUntilIdle`, `viewModelScope` | `testing-coroutines-with-runtest` |
 | Тесты Flow: `StateFlow`/`SharedFlow`, Turbine, `awaitItem` | `testing-flows-with-turbine` |
 | Тесты Compose: зависимости, `ui-test-manifest`, `createComposeRule` не резолвится | `configuring-test-dependencies` |
-| Тесты Compose: rule vs `runComposeUiTest`, host vs device | `choosing-test-rule-vs-runtest` + `setting-up-host-vs-device-tests` |
+| Тесты Compose: rule vs `runComposeUiTest`, host vs device | `choosing-test-rule-vs-runtest` + `setting-up-host-vs-device-tests`; UI/instrumented — только реальные Samsung Galaxy Watch 7 через `adb` (эмулятор/Robolectric как замена запрещены) |
 | Тесты Compose: структура теста, hoisted state, `runOnIdle`, `testTag`, превью | `structuring-a-compose-test` + `compose-ui-testing-patterns` |
 | Тесты Compose: списки / `rememberSaveable` / поиск узлов / ассерты | `testing-lazy-lists` / `testing-state-restoration` / `finding-nodes-by-tag-text-content` / `asserting-node-state-and-text` |
-| ADB: подключение часов/эмулятора, `adb devices`, unauthorized/offline, Wi-Fi debugging | `connecting-to-devices` |
-| Установка/сброс приложения, `adb install`, `pm clear`, `pm grant` | `installing-and-managing-apps` |
-| Логи устройства, `adb logcat`, разбор падения | `extracting-logs-with-logcat` |
+| Проверка приложения на устройстве: UI, instrumented, smoke, скриншоты, офлайн-загрузки, уведомления, безель | `connecting-to-devices` + `installing-and-managing-apps` + `extracting-logs-with-logcat` (+ `android-cli`); только реальные Samsung Galaxy Watch 7 через `adb` |
+| ADB: подключение реальных Samsung Galaxy Watch 7, `adb devices`, unauthorized/offline, Wi-Fi debugging | `connecting-to-devices` (эмулятор не использовать; при отсутствии часов device-проверка не выполнена) |
+| Установка/сброс приложения, `adb install`, `pm clear`, `pm grant` | `installing-and-managing-apps` (только на реальных часах) |
+| Логи устройства, `adb logcat`, разбор падения | `extracting-logs-with-logcat` (эмулятор запрещён) |
 | Парсер gdz.ru, `SourceAdapter`, OkHttp/Jsoup, фикстуры, `robots.txt`, кэш, офлайн-загрузка, WorkManager | Спецскилла нет: `gogdz-project` + `AGENTS.md` §5.5–5.8; по сигналу `kotlin-api-design`/`kotlin-control-flow`/`kotlin-concurrency-and-flow` и тестовые скиллы; сборка — `android-cli` |
 | CI, релиз, подпись APK, GitHub Actions, тег `vX.Y.Z` | `gogdz-project` + `AGENTS.md` §8; `android-cli`, при необходимости `r8-analyzer`, `android-permissions-security` |
 | Документация, `AGENTS.md`, README, скиллы/правила | `gogdz-project` |
@@ -135,17 +145,18 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 - `r8-analyzer` — не для debug-сборки; только R8/keep/размер release; код не меняет, отчёт строгий.
 - `anr-audit-and-fix` — не для обычных крашей/jank; только ANR/main-thread.
 - Тестовые скиллы — не все 16 сразу; подключай по типу теста.
-- `android-cli` — не для правки доков/текста; только когда нужны Android-команды/устройство/preview/доки.
+- `android-cli` — не для правки доков/текста; только когда нужны Android-команды/устройство/preview/доки. Не используй его для создания/запуска эмулятора или AVD.
+- Эмулятор, AVD, Android Emulator, Gradle Managed Devices, эмуляторные CI-раннеры — не использовать и не предлагать: слабый HP Pavilion g6. Все проверки приложения — только реальные Samsung Galaxy Watch 7 через `adb`; JVM unit-тесты — через Gradle.
 - `gradle-run`, `delegation`, `testing-setup` не установлены — не вызывай и не ставь без необходимости.
 - Любой сторонний скилл не отменяет запреты `AGENTS.md` (backend, WebView, реклама, трекинг, аккаунты, AI-ответы, чужие логотипы, Hilt, M3-тема, лишние разрешения, обход защит).
 
 ### Быстрые сценарии
 
-- **Новый экран Wear OS:** `gogdz-project` → `compose-state-and-effects` + `compose-component-design` → явно `wear-compose-m3` (API) → `kotlin-concurrency-and-flow` (если данные) → тестовые скиллы по типу теста → `android-cli` для сборки/preview.
-- **Парсер gdz.ru:** `gogdz-project` + `AGENTS.md` §5.5–5.6 → `kotlin-control-flow`/`kotlin-api-design` (если модели) → `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` → `android-cli` для сборки.
-- **Офлайн-загрузка/WorkManager/уведомление:** `gogdz-project` → `kotlin-concurrency-and-flow` + `android-permissions-security` → тестовые скиллы → ADB-скиллы и `android-cli` на устройстве.
-- **Лаги/рекомпозиции:** `gogdz-project` → `jetpack-compose-performance` + `compose-performance` → явно `wear-compose-m3` (Wear-списки) → `android-cli` для профилирования; `anr-audit-and-fix` только при ANR.
-- **Релиз/R8:** `gogdz-project` + `AGENTS.md` §8 → `android-cli` → `r8-analyzer` (если нужен аудит R8/размера) → `android-permissions-security` (если манифест).
+- **Новый экран Wear OS:** `gogdz-project` → `compose-state-and-effects` + `compose-component-design` → явно `wear-compose-m3` (API) → `kotlin-concurrency-and-flow` (если данные) → тестовые скиллы по типу теста (UI-тест запускается на реальных Samsung Galaxy Watch 7 через `adb`) → `android-cli` + `connecting-to-devices`/`installing-and-managing-apps` для сборки/установки на часы; preview не заменяет часы.
+- **Парсер gdz.ru:** `gogdz-project` + `AGENTS.md` §5.5–5.6 → `kotlin-control-flow`/`kotlin-api-design` (если модели) → `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` (JVM-тесты через Gradle) → `android-cli` для сборки.
+- **Офлайн-загрузка/WorkManager/уведомление:** `gogdz-project` → `kotlin-concurrency-and-flow` + `android-permissions-security` → тестовые скиллы → на реальных Samsung Galaxy Watch 7 через `adb`: `connecting-to-devices`, `installing-and-managing-apps`, `extracting-logs-with-logcat`; сборка — `android-cli`. Эмулятор/AVD не использовать.
+- **Лаги/рекомпозиции:** `gogdz-project` → `jetpack-compose-performance` + `compose-performance` → явно `wear-compose-m3` (Wear-списки) → `android-cli` для запуска/профилирования на реальных Samsung Galaxy Watch 7 через `adb` (не эмулятор); `anr-audit-and-fix` только при ANR.
+- **Релиз/R8:** `gogdz-project` + `AGENTS.md` §8 → `android-cli` → `r8-analyzer` (если нужен аудит R8/размера) → `android-permissions-security` (если манифест). CI без эмулятора: только JVM unit-тесты, lint и сборка.
 
 ## Особые правила для скиллов
 
@@ -161,8 +172,9 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 ### Тестовые скиллы и наш стек
 
 - В проекте **ручной DI (`AppContainer`)**, без Hilt. Примеры с Hilt в сторонних скиллах не копируй буквально: используй constructor injection и fakes.
-- Базовые инструменты тестов: JUnit4, `kotlinx-coroutines-test`, Turbine, MockWebServer, при необходимости Robolectric; моки — только для проверки взаимодействий, для состояния — fakes.
+- Базовые инструменты тестов: JUnit4, `kotlinx-coroutines-test`, Turbine, MockWebServer; моки — только для проверки взаимодействий, для состояния — fakes. Robolectric не используем как замену реальным часам: UI/instrumented-проверки — только на реальных Samsung Galaxy Watch 7 через `adb`.
 - `testing-setup` из `android/skills` намеренно не установлен: он требует установить Hilt при отсутствии DI-фреймворка. Наш выбор — ручной DI.
+- Если тестовый скилл предлагает AVD, Android Emulator, Gradle Managed Devices, эмуляторный CI-раннер или Robolectric-UI-тест как замену device-проверке — игнорируй это и следуй разделу «Железо и тестирование» выше / `AGENTS.md` §7.4.
 
 ### Chris Banes skills и Gradle
 
@@ -175,7 +187,7 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 2. Разбей задачу на маленькие проверяемые шаги.
 3. Для каждого шага: выбери подходящий скилл из карты выше, при необходимости загрузи его через `skill`, выполни изменение, проверь (тесты/lint/сборка — что применимо), сделай микрокоммит.
 4. Соблюдай запреты из `AGENTS.md`: без рекламы/трекинга/аккаунтов/backend/WebView/M3-дефолтов/AI-ответов/чужих логотипов; источник и авторы всегда видны; парсеры уважают `robots.txt` и лимиты; секреты не коммитим.
-5. В конце задачи: проверь `git status` (чистое рабочее дерево), сделай `git push` и сообщи пользователю, что сделано, какие проверки пройдены, какие коммиты отправлены и что не проверено (например, нет устройства/эмулятора).
+5. В конце задачи: проверь `git status` (чистое рабочее дерево), сделай `git push` и сообщи пользователю, что сделано, какие проверки пройдены, какие коммиты отправлены и что не проверено (например, Samsung Galaxy Watch 7 не подключены по `adb` — device-проверка не выполнена; эмулятор не используется).
 6. Если изменились продуктовые/архитектурные/дизайн-решения — обнови `AGENTS.md` и закоммить отдельным микрокоммитом.
 
 ## Безопасность сторонних скиллов
