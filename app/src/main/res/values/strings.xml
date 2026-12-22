@@ -36,6 +36,7 @@
     <string name="grades_title">Класс</string>
     <string name="grades_grade">%1$d класс</string>
     <string name="subjects_title">Предмет</string>
+    <string name="catalog_breadcrumb">%1$s · %2$s</string>
     <string name="textbooks_title">Учебники</string>
     <string name="textbooks_empty">Здесь пока нет учебников</string>
     <string name="meta_authors">Авторы: %1$s</string>
@@ -92,6 +93,7 @@
     <string name="textbook_nothing_found">Ничего не найдено</string>
 
     <!-- Задание -->
+    <string name="task_default_title">Задание</string>
     <string name="task_condition">Условие</string>
     <string name="task_solution">Решение</string>
     <string name="task_source">Источник: %1$s</string>
