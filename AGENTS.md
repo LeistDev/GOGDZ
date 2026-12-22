@@ -1,7 +1,7 @@
 # AGENTS.md — GOGDZ
 
 > Руководство для ИИ-агентов и контрибьюторов проекта **GOGDZ**.
-> Статус: v1.2, 22.12.2026. Репозиторий пока пустой (только `README.md` и `LICENSE`); документ описывает согласованное целевое состояние и обязательные правила разработки.
+> Статус: v1.3, 22.12.2026. Репозиторий пока пустой (только `README.md` и `LICENSE`); документ описывает согласованное целевое состояние и обязательные правила разработки.
 >
 > Этот файл — источник правды по продукту, UX, дизайну, архитектуре и качеству. Перед любой задачей прочитай его целиком. Если новое требование пользователя противоречит зафиксированным решениям — не меняй их молча: уточни и обнови этот документ в том же изменении.
 
@@ -781,19 +781,108 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Тексты лицензий Apache-2.0 лежат в папках скиллов (`LICENSE` или `LICENSE.txt`). При обновлении скиллов проверяй, что лицензии и lockfile на месте.
 - Проектный скилл `gogdz-project` — загружай его первым для любой задачи в репозитории; он напоминает про `AGENTS.md`, микрокоммиты и push.
 
-### 12.2. Карта применения
+### 12.2. Когда и какие скиллы активировать
 
-- **Сборка, запуск, установка APK, эмулятор/часы, `android layout/screen`, Compose preview, анализ APK, официальные доки** → `android-cli`.
-- **Wear OS API и компоненты** → `wear-compose-m3` (только явный вызов, см. 12.3).
-- **Состояние и эффекты Compose** → `compose-state-and-effects`; **API компонентов** → `compose-component-design`.
-- **Производительность Compose** → `jetpack-compose-performance` (официальный аудит) и `compose-performance` (диагностика рекомпозиций/фаз).
-- **Анимации** → `compose-animations`; **фокус/навигация с клавиатуры и D-pad** → `compose-focus-navigation`.
-- **Корутины, Flow, отмена** → `kotlin-concurrency-and-flow`; **ветвления/sealed** → `kotlin-control-flow`; **дизайн API** → `kotlin-api-design`.
-- **Тесты**: что тестировать → `choosing-what-to-test`; fakes/mocks → `picking-test-doubles`; JUnit4 → `configuring-junit4-on-android`; `runTest` → `testing-coroutines-with-runtest`; Turbine → `testing-flows-with-turbine`; зависимости Compose-тестов → `configuring-test-dependencies`; rule vs runComposeUiTest → `choosing-test-rule-vs-runtest`; host vs device → `setting-up-host-vs-device-tests`; структура теста → `structuring-a-compose-test`; lazy-списки → `testing-lazy-lists`; `rememberSaveable` → `testing-state-restoration`; поиск узлов → `finding-nodes-by-tag-text-content`; ассерты → `asserting-node-state-and-text`.
-- **Разрешения, манифест, foreground service** → `android-permissions-security`.
-- **ANR и блокировки main thread** → `anr-audit-and-fix`.
-- **R8/размер release-APK** → `r8-analyzer`.
-- **Логи/установка/подключение устройства** → `extracting-logs-with-logcat`, `installing-and-managing-apps`, `connecting-to-devices`.
+#### 12.2.1. Протокол активации
+
+Скилл активируется вызовом инструмента `skill` с точным ID. ID — это имя папки: `.agents/skills/<id>/SKILL.md` или `.opencode/skills/<id>/SKILL.md` (lowercase kebab-case, регистрозависимо). Скилл, перечисленный в контексте, ещё не загружен: если задача попадает под триггер, вызови `skill({ id: "<id>" })` **до** начала редактирования.
+
+1. **Всегда в начале задачи:** прочитай `AGENTS.md` и загрузи проектный скилл `gogdz-project` (если он ещё не загружен).
+2. **Классифицируй задачу:** по файлам, API, формулировке пользователя и симптомам найди в матрице 12.2.2 одну основную строку (или две смежные).
+3. **Загрузи основные скиллы первыми.** Не ограничивайся кратким описанием из списка — загрузи полный `SKILL.md`.
+4. **Читай обязательные references.** Если загруженный скилл пишет «MUST read `references/...`» для твоего случая — открой эти файлы (пути относительно папки скилла) до внесения изменений.
+5. **Добавляй вторичные скиллы по мере появления их сигналов:** пишем тест → тестовый скилл; трогаем манифест → permissions; появился jank → performance. Не пытайся угадать API по памяти, если есть профильный скилл.
+6. **Не перегружай контекст:** обычно достаточно 1–3 скиллов; максимум 4–5 для крупной задачи. Не загружай все скиллы подряд «на всякий случай».
+7. **При конфликте** действуй по иерархии из 12.3 (`AGENTS.md` важнее стороннего скилла). Если пришлось отклонить совет скилла — коротко зафиксируй это в отчёте.
+8. **Для крупной задачи** перечисли выбранные скиллы в плане/первом сообщении; в финале кратко укажи, какие скиллы реально использованы и какие проверки пройдены.
+9. **Если ни один скилл не подходит** (например, правка парсера gdz.ru или docs) — работай по `AGENTS.md` и `gogdz-project`, не подгоняй задачу под случайный скилл.
+
+#### 12.2.2. Матрица «сигнал → скиллы»
+
+| Когда / сигналы задачи | Что активировать | Важно |
+|---|---|---|
+| **Любая задача в репозитории** | `gogdz-project` + `AGENTS.md` | Первый шаг всегда; микрокоммиты и push в конце задачи |
+| **Сборка, запуск, установка APK, эмулятор/часы, `android layout`/`screen`, Compose preview, `android analyze`, официальные доки Android** | `android-cli` | Для сборки используй команды из `AGENTS.md` (`.\gradlew.bat` / `./gradlew`); `gradle-run` не установлен |
+| **Wear OS UI:** экран/компонент под часы, круглый экран, `ScalingLazyColumn`/`TransformingLazyColumn`, `ScreenScaffold`/`AppScaffold`, `EdgeButton`, rotary/bezel, ambient mode, Wear-навигация | Сначала `compose-state-and-effects`; затем **явно** `wear-compose-m3` как справочник по API | `wear-compose-m3` скрыт от авто-вызова. Берём из него только API/механику; цвета, шрифты, формы, отступы — по разделу 4 `AGENTS.md`, без `MaterialTheme`/M3-дефолтов |
+| **Состояние и эффекты Compose:** `UiState`, state hoisting, `remember`/`rememberSaveable`, `LaunchedEffect`/`DisposableEffect`/`SideEffect`, сбор Flow в UI, навигационные события, фокус | `compose-state-and-effects` | Если есть корутины/Flow — добавь `kotlin-concurrency-and-flow`; если фокус — `compose-focus-navigation`; если тест — `compose-ui-testing-patterns` |
+| **Переиспользуемые компоненты и дизайн-система:** новый компонент, `modifier`-параметр, слоты, root layout, кнопки/карточки/чипы/разделители, токены OpenCode | `compose-component-design` | Плюс `compose-state-and-effects` при состоянии, `compose-animations` при анимации, `compose-ui-testing-patterns` при тестах; визуал строго по разделу 4 |
+| **Производительность Compose:** жалобы на лаги/пропуски кадров, рекомпозиции, stability, compiler reports, deferred reads, backward write, lazy-layouts, графика | `jetpack-compose-performance` + `compose-performance` | Оба требуют доказательств/измерений и чтения своих references; не оптимизируй вслепую. Для Wear-списков — явно `wear-compose-m3`; для запуска/профилирования — `android-cli` |
+| **Анимации:** `AnimatedVisibility`, `animate*AsState`, `Crossfade`, `updateTransition`, смена контента | `compose-animations` | Анимации минимальные (раздел 4.4); при чтении состояния на кадре — `compose-performance` |
+| **Фокус, D-pad, клавиатура, доступность фокуса, начальный фокус** | `compose-focus-navigation` | Полезно для Wear-навигации/безьеля; для rotary/bezel — ещё явно `wear-compose-m3`; для тестов — `compose-ui-testing-patterns` |
+| **Корутины и Flow:** `viewModelScope`, `StateFlow`/`SharedFlow`, `Channel`, `stateIn`, отмена, `Dispatchers`, `runBlocking`, фоновая работа/WorkManager-корутины | `kotlin-concurrency-and-flow` | Не используй `GlobalScope`; соблюдай Structured Concurrency; в проекте ручной DI, без Hilt |
+| **Kotlin API и ветвления:** `sealed`-результаты/ошибки, исчерпывающий `when`, smart casts, nullable-ветвления, value classes, data classes, фабрики, контракт `SourceAdapter` | `kotlin-api-design` + `kotlin-control-flow` | Если есть `suspend`/Flow — добавь `kotlin-concurrency-and-flow`; доменные модели — чистый Kotlin без Android |
+| **Разрешения, манифест, foreground service, уведомления, exported-компоненты, IPC, `POST_NOTIFICATIONS`** | `android-permissions-security` | Разрешения — только из раздела 6.1 `AGENTS.md`; rationale перед запросом; не добавляй лишние permissions |
+| **ANR, блокировки main thread, зависания, разбор ANR-трейсов** | `anr-audit-and-fix` | Не использовать для обычного jank/крашей/общего профилирования; при необходимости — `android-cli` для логов/профилирования и `kotlin-concurrency-and-flow` |
+| **R8/ProGuard, keep-правила, `minifyRelease`, размер release-APK** | `r8-analyzer` | Только исследование и отчёт в строгом формате, код не меняет; скрипты требуют Python/protobuf — запускай осознанно; для сборки/анализа APK — `android-cli` |
+| **Тесты: решить, что тестировать, какие edge cases, нужен ли тест на ViewModel/Composable** | `choosing-what-to-test` | Дальше подключай скиллы по типу теста (ниже) |
+| **Тесты: выбрать fake/mock/stub/spy/тень Robolectric** | `picking-test-doubles` | Предпочитай fakes; моки — для проверки взаимодействий; примеры с Hilt адаптируй под ручной DI |
+| **Тесты: JUnit4 на Android/JVM, `AndroidJUnit4`, `MainDispatcherRule`, Truth, `src/test` vs `src/androidTest`** | `configuring-junit4-on-android` | Плюс `testing-coroutines-with-runtest` для `runTest`/`viewModelScope`; плюс `configuring-test-dependencies` для Compose-тестов |
+| **Тесты корутин:** `runTest`, `TestScope`, `advanceUntilIdle`, `StandardTestDispatcher`, тест `viewModelScope` | `testing-coroutines-with-runtest` | Для Flow-состояний добавь `testing-flows-with-turbine` |
+| **Тесты Flow:** `StateFlow`/`SharedFlow`, Turbine, `awaitItem`, `expectMostRecentItem`, «тест висит на collect» | `testing-flows-with-turbine` | Не делай `toList()` на горячем Flow; закрывай `cancelAndIgnoreRemainingEvents()` |
+| **Тесты Compose: зависимости, `createComposeRule` не резолвится, `ui-test-manifest`, `ActivityNotFoundException`** | `configuring-test-dependencies` | Плюс `choosing-test-rule-vs-runtest` и `setting-up-host-vs-device-tests` |
+| **Тесты Compose: выбрать `createComposeRule` / `createAndroidComposeRule` / `runComposeUiTest`, host (Robolectric) vs device** | `choosing-test-rule-vs-runtest` + `setting-up-host-vs-device-tests` | Не смешивай rule и `runComposeUiTest` в одном классе; `setContent` — внутри `@Test` |
+| **Тесты Compose: написать/починить UI-тест, структура класса, hoisted state, `runOnIdle`, `testTag`, превью, interaction state** | `structuring-a-compose-test` + `compose-ui-testing-patterns` | Для списков — `testing-lazy-lists`; для `rememberSaveable` — `testing-state-restoration`; для поиска/ассертов — следующие две строки |
+| **Тесты Compose: найти узел, `onNodeWithTag`/`onNodeWithText`, merged/unmerged tree, «no node matched»** | `finding-nodes-by-tag-text-content` | Сначала семантические матчеры, `testTag` — когда матчер слишком сложный |
+| **Тесты Compose: проверить текст/состояние/размер/enabled/selected/click action** | `asserting-node-state-and-text` | Плюс `finding-nodes-by-tag-text-content` для поиска узла |
+| **Устройство/ADB: подключение часов/эмулятора, `adb devices`, unauthorized/offline, Wi-Fi debugging** | `connecting-to-devices` | Плюс `android-cli` для команд Android CLI; сейчас в окружении устройства/эмулятора нет |
+| **Установка/сброс приложения, `adb install`, `pm clear`, `am force-stop`, `pm grant`** | `installing-and-managing-apps` | `pm clear` стирает данные приложения — предупреждай пользователя; для логов — `extracting-logs-with-logcat` |
+| **Логи устройства, `adb logcat`, фильтр по PID/тегу, разбор падения** | `extracting-logs-with-logcat` | Сначала `android-cli`/`connecting-to-devices`, если устройство ещё не подключено |
+| **Парсер gdz.ru, `SourceAdapter`, OkHttp/Jsoup, HTML-фикстуры, `robots.txt`, кэш, офлайн-загрузка учебника, WorkManager** | Специального скилла нет: `gogdz-project` + `AGENTS.md` §5.5–5.8 | Модели/ветвления — `kotlin-api-design`/`kotlin-control-flow`; корутины/WorkManager — `kotlin-concurrency-and-flow`; тесты — `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles`; сборка — `android-cli`. **Не** применяй советы про Retrofit/Hilt/WebView — у нас OkHttp/Jsoup и ручной DI |
+| **CI, релиз, подпись APK, GitHub Actions, тег `vX.Y.Z`** | `gogdz-project` + `AGENTS.md` §8 | Для сборки/анализа APK — `android-cli`; для R8/размера — `r8-analyzer`; для манифеста/разрешений — `android-permissions-security`; отдельного скилла GitHub Actions нет |
+| **Документация, `AGENTS.md`, README, обновление скиллов/правил** | `gogdz-project` | Сохраняй синхронность `AGENTS.md`, `gogdz-project` и раздела 12; версия и журнал решений; микрокоммиты |
+
+#### 12.2.3. Анти-триггеры: когда скилл НЕ активировать
+
+- **`wear-compose-m3`** — не вызывать автоматически, не использовать для телефонов/планшетов/ТВ и не копировать его M3-тему/`MaterialTheme`/`ColorScheme`/дефолты. Только явный вызов под Wear API-механику и только вместе с правилами раздела 4 `AGENTS.md`.
+- **`jetpack-compose-performance` / `compose-performance`** — не подключать для обычной вёрстки без симптома/запроса на производительность; это диагностические скиллы, а не гайд «как всегда писать UI».
+- **`r8-analyzer`** — не запускать для обычной debug-сборки; только R8/keep-правила/размер release-APK. Он не меняет код и требует строгого формата отчёта.
+- **`anr-audit-and-fix`** — не использовать для обычных крашей или просадок кадров; только ANR/блокировки main thread.
+- **Тестовые скиллы** — не загружать все 16 сразу. Сначала `choosing-what-to-test`, затем по типу теста: JUnit4 / coroutines / Flow / Compose / ADB.
+- **`android-cli`** — не нужен для правки текста/доков; подключай, когда реально нужны Android-команды, устройство, preview, APK-анализ или официальные доки.
+- **Отсутствующие скиллы** — `gradle-run`, `delegation`, `testing-setup` не установлены; не пытайся их вызвать или установить без необходимости. Ссылки на них в текстах Chris Banes игнорируй.
+- **Любой сторонний скилл** — не повод нарушить запреты `AGENTS.md` (backend, WebView, реклама, трекинг, аккаунты, AI-ответы, чужие логотипы, Hilt, M3-тема по умолчанию, лишние разрешения, обход защит источников).
+
+#### 12.2.4. Готовые сценарии (какие скиллы загрузить по шагам)
+
+**A. Новый экран Wear OS (например, список классов)**
+1. `gogdz-project` + `AGENTS.md`.
+2. `compose-state-and-effects` + `compose-component-design`.
+3. Явно `wear-compose-m3` — API списка/скролла/Scaffold/кнопок; визуал — по OpenCode-токенам.
+4. Если экран грузит данные: `kotlin-concurrency-and-flow`.
+5. Если пишешь UI-тест: `choosing-what-to-test` → `configuring-test-dependencies` → `choosing-test-rule-vs-runtest` → `structuring-a-compose-test` → `compose-ui-testing-patterns`.
+6. Для сборки/запуска/preview: `android-cli`.
+7. Микрокоммиты по шагам; в конце push.
+
+**B. Починить или добавить парсер gdz.ru**
+1. `gogdz-project` + `AGENTS.md` §5.5–5.6, §7.
+2. `kotlin-control-flow` / `kotlin-api-design` — если меняются модели/ветвления.
+3. `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` — фикстуры и unit-тесты.
+4. `android-cli` — сборка/`.\gradlew.bat :app:testDebugUnitTest`.
+5. Никаких Retrofit/Hilt/WebView: только OkHttp/Jsoup, фикстуры, `robots.txt`, лимиты.
+
+**C. Офлайн-загрузка учебника, WorkManager, foreground-уведомление**
+1. `gogdz-project` + `AGENTS.md` §5.7–5.8.
+2. `kotlin-concurrency-and-flow` + `android-permissions-security`.
+3. `testing-coroutines-with-runtest` + `testing-flows-with-turbine` + `picking-test-doubles`.
+4. На устройстве: `connecting-to-devices`, `installing-and-managing-apps`, `extracting-logs-with-logcat`; сборка — `android-cli`.
+
+**D. Тормозит экран/список, жалобы на рекомпозиции**
+1. `gogdz-project`.
+2. `jetpack-compose-performance` + `compose-performance` (прочитай обязательные references).
+3. Явно `wear-compose-m3` — если дело в Wear-списке/Scaffold.
+4. `android-cli` — запуск/профилирование/preview; `anr-audit-and-fix` — только если есть ANR.
+5. Для регрессионных тестов: `compose-ui-testing-patterns` + `testing-lazy-lists`.
+
+**E. Тесты ViewModel/Flow**
+1. `gogdz-project` + `choosing-what-to-test` + `picking-test-doubles`.
+2. `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `testing-flows-with-turbine`.
+3. Если UI-тест: `configuring-test-dependencies` → `choosing-test-rule-vs-runtest` → `structuring-a-compose-test`.
+
+**F. Релиз, R8, размер APK**
+1. `gogdz-project` + `AGENTS.md` §8.
+2. `android-cli` — сборка/анализ APK.
+3. `r8-analyzer` — только если нужен аудит R8/keep-правил/размера.
+4. `android-permissions-security` — если меняется манифест/разрешения.
 
 ### 12.3. Конфликты и приоритет
 
@@ -820,3 +909,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | 22.12.2026 | v1.0 | Зафиксированы продукт, UX, офлайн-модель, стиль OpenCode, стек, тесты, CI и правила для агентов по итогам интервью. |
 | 22.12.2026 | v1.1 | Добавлено правило пользователя: частые микрокоммиты по ходу задачи и обязательный push в конце каждой задачи (заменяет прежний запрет на commit/push без просьбы). |
 | 22.12.2026 | v1.2 | Установлены и описаны скиллы: официальные Android Skills (Google), Compose/Kotlin-скиллы Chris Banes, тестовые скиллы skydoves и проектный скилл `gogdz-project`; зафиксированы приоритеты и правила совместимости. |
+| 22.12.2026 | v1.3 | Раздел 12.2 расширен: протокол активации скиллов, подробная матрица «сигнал → скиллы», анти-триггеры и готовые сценарии по шагам. |
