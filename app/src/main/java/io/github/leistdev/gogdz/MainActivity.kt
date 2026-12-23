@@ -5,12 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.wear.compose.foundation.LocalSwipeToDismissBackgroundScrimColor
+import androidx.wear.compose.foundation.LocalSwipeToDismissContentScrimColor
 import io.github.leistdev.gogdz.app.navigation.GogdzNavHost
 import io.github.leistdev.gogdz.domain.model.AppSettings
 import io.github.leistdev.gogdz.domain.model.ThemeMode
@@ -31,12 +35,19 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
             }
             OpenCodeTheme(darkTheme = darkTheme) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(OpenCodeTheme.colors.background),
+                val colors = OpenCodeTheme.colors
+                // Фон и scrim свайп-навигации Wear по умолчанию чёрные; подменяем на фон темы OpenCode.
+                CompositionLocalProvider(
+                    LocalSwipeToDismissBackgroundScrimColor provides colors.background,
+                    LocalSwipeToDismissContentScrimColor provides colors.background,
                 ) {
-                    GogdzNavHost(container = container)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colors.background),
+                    ) {
+                        GogdzNavHost(container = container)
+                    }
                 }
             }
         }

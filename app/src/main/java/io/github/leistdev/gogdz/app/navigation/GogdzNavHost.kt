@@ -2,9 +2,9 @@ package io.github.leistdev.gogdz.app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
+import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.ui.screens.about.AboutScreen
