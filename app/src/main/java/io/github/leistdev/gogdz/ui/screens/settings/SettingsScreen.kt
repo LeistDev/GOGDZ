@@ -149,14 +149,14 @@ fun SettingsContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OpenCodeChip(
-                    text = stringResource(R.string.theme_system),
-                    selected = state.settings.themeMode == ThemeMode.SYSTEM,
-                    onClick = { onSetTheme(ThemeMode.SYSTEM) },
-                )
-                OpenCodeChip(
                     text = stringResource(R.string.theme_dark),
                     selected = state.settings.themeMode == ThemeMode.DARK,
                     onClick = { onSetTheme(ThemeMode.DARK) },
+                )
+                OpenCodeChip(
+                    text = stringResource(R.string.theme_system),
+                    selected = state.settings.themeMode == ThemeMode.SYSTEM,
+                    onClick = { onSetTheme(ThemeMode.SYSTEM) },
                 )
                 OpenCodeChip(
                     text = stringResource(R.string.theme_light),

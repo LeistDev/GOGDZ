@@ -419,7 +419,7 @@ fun OpenCodeChip(
             .background(if (selected) colors.selected else colors.surface)
             .border(1.dp, borderColor, shape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 5.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         AppText(
