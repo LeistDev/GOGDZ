@@ -24,7 +24,10 @@ import io.github.leistdev.gogdz.data.repository.DefaultOfflineRepository
 import io.github.leistdev.gogdz.data.repository.DefaultTaskRepository
 import io.github.leistdev.gogdz.data.source.HtmlFetcher
 import io.github.leistdev.gogdz.data.source.SourceRegistry
+import io.github.leistdev.gogdz.data.source.euroki.EurokiAdapter
 import io.github.leistdev.gogdz.data.source.gdzru.GdzRuAdapter
+import io.github.leistdev.gogdz.data.source.pomogalka.PomogalkaAdapter
+import io.github.leistdev.gogdz.data.source.reshak.ReshakAdapter
 import io.github.leistdev.gogdz.domain.model.TaskSummary
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.CacheRepository
@@ -70,7 +73,14 @@ class AppContainer(private val context: Context) {
     val htmlFetcher: HtmlFetcher by lazy { HtmlFetcher(userAgent = userAgent) }
 
     val sourceRegistry: SourceRegistry by lazy {
-        SourceRegistry(listOf(GdzRuAdapter(htmlFetcher)))
+        SourceRegistry(
+            listOf(
+                GdzRuAdapter(htmlFetcher),
+                ReshakAdapter(htmlFetcher),
+                EurokiAdapter(htmlFetcher),
+                PomogalkaAdapter(htmlFetcher),
+            ),
+        )
     }
 
     private val database: GogdzDatabase by lazy {

@@ -127,7 +127,7 @@
     <string name="about_description">Неофициальный open-source клиент ГДЗ для Wear OS</string>
     <string name="about_disclaimer">Приложение не аффилировано с сайтами-источниками и правообладателями. Все материалы принадлежат их правообладателям. Приложение не хранит контент на сервере и показывает ссылку на оригинал.</string>
     <string name="about_sources_title">Источники</string>
-    <string name="about_source_gdz">gdz.ru — ГДЗ.ру</string>
+    <string name="about_source_item">%1$s — %2$s</string>
     <string name="about_license">Лицензия MIT</string>
     <string name="about_fonts">Шрифты OpenMono и Inter — SIL Open Font License 1.1</string>
     <string name="about_version">Версия %1$s</string>

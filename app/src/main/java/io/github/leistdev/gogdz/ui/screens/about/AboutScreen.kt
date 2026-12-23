@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.leistdev.gogdz.BuildConfig
 import io.github.leistdev.gogdz.R
+import io.github.leistdev.gogdz.domain.model.Source
 import io.github.leistdev.gogdz.ui.common.openExternalUrl
 import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
 import io.github.leistdev.gogdz.ui.components.WearLazyColumn
@@ -41,7 +42,10 @@ private const val GITHUB_REPO_URL = "https://github.com/LeistDev/GOGDZ"
 private const val LICENSE_URL = "https://github.com/LeistDev/GOGDZ/blob/main/LICENSE"
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(
+    sources: List<Source>,
+    onBack: () -> Unit,
+) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
     val context = LocalContext.current
@@ -81,9 +85,14 @@ fun AboutScreen(onBack: () -> Unit) {
         }
         item { HairlineDivider(Modifier.padding(vertical = 4.dp)) }
         item { SectionLabel(stringResource(R.string.about_sources_title), Modifier.padding(horizontal = 4.dp)) }
-        item {
+        items(
+            count = sources.size,
+            key = { index -> sources[index].id.value },
+            contentType = { "source" },
+        ) { index ->
+            val source = sources[index]
             AppText(
-                text = stringResource(R.string.about_source_gdz),
+                text = stringResource(R.string.about_source_item, source.domain, source.displayName),
                 style = typography.body,
                 color = colors.textPrimary,
                 modifier = Modifier.padding(horizontal = 4.dp),

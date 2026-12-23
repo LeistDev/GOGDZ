@@ -442,15 +442,17 @@ private fun TaskRow(
                 onClick = { onOpenTask(task) },
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     AppText(
                         text = task.label,
                         style = OpenCodeTheme.typography.button,
                         color = OpenCodeTheme.colors.heading,
-                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }

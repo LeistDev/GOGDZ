@@ -156,7 +156,10 @@ fun GogdzNavHost(container: AppContainer) {
         }
 
         composable(Routes.ABOUT) {
-            AboutScreen(onBack = { navController.popBackStack() })
+            AboutScreen(
+                sources = container.sourceRegistry.sources(),
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }
