@@ -106,8 +106,12 @@ class TextbookOfflineDownloader(
                 ),
             )
             DownloadOutcome.Success
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: SourceException) {
             DownloadOutcome.Failure(e.message ?: "Ошибка загрузки", retryable = isRetryable(e))
+        } catch (_: Exception) {
+            DownloadOutcome.Failure("Ошибка загрузки", retryable = true)
         }
     }
 

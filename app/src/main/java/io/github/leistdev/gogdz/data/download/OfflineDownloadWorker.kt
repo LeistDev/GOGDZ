@@ -38,8 +38,14 @@ class OfflineDownloadWorker(
             // Система может запретить foreground-режим; загрузка всё равно продолжится.
         }
 
-        val outcome = container.textbookOfflineDownloader.download(textbookId) { done, total ->
-            DownloadNotifications.notifyProgress(applicationContext, textbookId, title, done, total)
+        val outcome = try {
+            container.textbookOfflineDownloader.download(textbookId) { done, total ->
+                DownloadNotifications.notifyProgress(applicationContext, textbookId, title, done, total)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            DownloadOutcome.Failure("Ошибка загрузки", retryable = true)
         }
         return when (outcome) {
             is DownloadOutcome.Success -> Result.success()
@@ -64,11 +70,7 @@ class OfflineDownloadWorker(
             return try {
                 val element = Json.parseToJsonElement(textbookJson) as? JsonObject
                 val title = (element?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.content
-                val authors = element?.get("authors")?.toString()
-                when {
-                    !title.isNullOrBlank() -> title
-                    else -> fallbackTitle
-                }
+                title?.takeIf { it.isNotBlank() } ?: fallbackTitle
             } catch (_: Exception) {
                 fallbackTitle
             }
