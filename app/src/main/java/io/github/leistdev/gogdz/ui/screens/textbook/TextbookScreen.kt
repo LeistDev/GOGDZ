@@ -311,7 +311,6 @@ private fun OfflineControl(
             OpenCodeButton(
                 text = stringResource(R.string.offline_download),
                 onClick = onDownload,
-                icon = OpenCodeIcons.Download,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -381,7 +380,6 @@ private fun OfflineControl(
                     text = stringResource(R.string.offline_delete),
                     onClick = onDeleteRequest,
                     primary = false,
-                    icon = OpenCodeIcons.Delete,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -410,7 +408,6 @@ private fun OfflineControl(
                     text = stringResource(R.string.common_delete),
                     onClick = onDeleteRequest,
                     primary = false,
-                    icon = OpenCodeIcons.Delete,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

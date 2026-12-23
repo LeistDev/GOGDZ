@@ -295,7 +295,7 @@ fun ConfirmDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Column(
@@ -303,10 +303,10 @@ fun ConfirmDialog(
                     .fillMaxWidth()
                     .background(colors.surface)
                     .border(1.dp, colors.borderStrong)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AppText(text = title, style = OpenCodeTheme.typography.section, color = colors.heading)
+                AppText(text = title, style = OpenCodeTheme.typography.button, color = colors.heading)
                 OpenCodeButton(
                     text = confirmLabel,
                     onClick = onConfirm,
