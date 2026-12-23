@@ -194,19 +194,19 @@ private fun HomeMenuRow(
 ) {
     val colors = OpenCodeTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(14.dp),
             colorFilter = ColorFilter.tint(colors.textSecondary),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         AppText(
             text = text,
-            style = OpenCodeTheme.typography.body,
+            style = OpenCodeTheme.typography.button,
             color = colors.heading,
             modifier = Modifier.weight(1f),
             maxLines = 1,
