@@ -24,13 +24,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.domain.model.ContinueTarget
 import io.github.leistdev.gogdz.domain.model.Source
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.OpenCodeCard
 import io.github.leistdev.gogdz.ui.components.SectionLabel
@@ -95,10 +95,9 @@ fun HomeContent(
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
@@ -197,21 +196,23 @@ private fun HomeMenuRow(
 ) {
     val colors = OpenCodeTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
             colorFilter = ColorFilter.tint(colors.textSecondary),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         AppText(
             text = text,
             style = OpenCodeTheme.typography.button,
             color = colors.heading,
             modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Image(
             imageVector = OpenCodeIcons.ChevronRight,

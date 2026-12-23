@@ -1,7 +1,9 @@
 package io.github.leistdev.gogdz.ui.screens.favorites
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,11 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.EmptyState
 import io.github.leistdev.gogdz.ui.components.OpenCodeCard
@@ -86,10 +88,9 @@ fun FavoritesContent(
     val typography = OpenCodeTheme.typography
     var tab by remember { mutableStateOf(FavoritesTab.TEXTBOOKS) }
 
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
@@ -99,7 +100,10 @@ fun FavoritesContent(
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OpenCodeChip(
                     text = stringResource(R.string.favorites_textbooks),
                     selected = tab == FavoritesTab.TEXTBOOKS,
@@ -136,7 +140,7 @@ fun FavoritesContent(
                     val favorite = state.tasks[index]
                     OpenCodeCard(onClick = { onOpenTask(favorite) }) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 0.dp, top = 10.dp, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {

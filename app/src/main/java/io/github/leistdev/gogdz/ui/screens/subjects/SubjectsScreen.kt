@@ -18,12 +18,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.ui.common.text
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.ErrorState
 import io.github.leistdev.gogdz.ui.components.LoadingContent
@@ -66,10 +66,9 @@ fun SubjectsContent(
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
@@ -79,7 +78,14 @@ fun SubjectsContent(
             )
         }
         if (state.gradeTitle.isNotEmpty()) {
-            item { SectionLabel(state.gradeTitle) }
+            item {
+                AppText(
+                    text = state.gradeTitle,
+                    style = io.github.leistdev.gogdz.ui.theme.OpenCodeTheme.typography.meta,
+                    color = io.github.leistdev.gogdz.ui.theme.OpenCodeTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
         }
         when {
             state.loading -> item { LoadingContent(Modifier.padding(12.dp)) }

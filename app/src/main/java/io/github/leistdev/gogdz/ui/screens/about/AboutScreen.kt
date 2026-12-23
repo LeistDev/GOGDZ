@@ -25,11 +25,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.BuildConfig
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.ui.common.openExternalUrl
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.HairlineDivider
 import io.github.leistdev.gogdz.ui.components.ScreenHeader
@@ -45,10 +45,9 @@ fun AboutScreen(onBack: () -> Unit) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
     val context = LocalContext.current
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {

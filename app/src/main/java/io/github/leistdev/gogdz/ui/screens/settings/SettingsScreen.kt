@@ -25,12 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.domain.model.ThemeMode
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.ConfirmDialog
 import io.github.leistdev.gogdz.ui.components.OpenCodeCard
@@ -111,10 +111,9 @@ fun SettingsContent(
         )
     }
 
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {

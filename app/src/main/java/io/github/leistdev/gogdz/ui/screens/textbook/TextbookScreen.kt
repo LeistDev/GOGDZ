@@ -34,8 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.domain.model.OfflineStatus
@@ -44,6 +42,8 @@ import io.github.leistdev.gogdz.domain.model.TaskSummary
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.ui.common.text
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
+import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
+import io.github.leistdev.gogdz.ui.components.WearLazyColumn
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.ConfirmDialog
 import io.github.leistdev.gogdz.ui.components.ErrorState
@@ -143,27 +143,28 @@ fun TextbookContent(
         )
     }
 
-    ScalingLazyColumn(
-        state = rememberScalingLazyListState(),
+    WearLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        contentPadding = ScreenContentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             ScreenHeader(
-                title = state.textbook?.title ?: stringResource(R.string.textbook_title),
+                title = stringResource(R.string.textbook_title),
                 onBack = onBack,
-                actions = {
-                    if (state.textbook != null) {
-                        StarButton(isFavorite = state.isFavorite, onToggle = onToggleFavorite)
-                    }
-                },
             )
         }
 
         val textbook = state.textbook
         if (textbook != null) {
-            item { TextbookMeta(textbook = textbook, sourceDomain = state.sourceDomain) }
+            item {
+                TextbookMeta(
+                    textbook = textbook,
+                    sourceDomain = state.sourceDomain,
+                    isFavorite = state.isFavorite,
+                    onToggleFavorite = onToggleFavorite,
+                )
+            }
             item {
                 OfflineControl(
                     offline = state.offline,
@@ -229,41 +230,60 @@ fun TextbookContent(
 private fun TextbookMeta(
     textbook: Textbook,
     sourceDomain: String?,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        if (textbook.authors.isNotEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+        ) {
             AppText(
-                text = stringResource(R.string.meta_authors, textbook.authors.joinToString(", ")),
-                style = typography.body,
-                color = colors.textSecondary,
+                text = textbook.title,
+                style = typography.section,
+                color = colors.heading,
+                modifier = Modifier.weight(1f).padding(start = 4.dp, top = 10.dp),
             )
+            StarButton(isFavorite = isFavorite, onToggle = onToggleFavorite)
         }
-        textbook.year?.let {
-            AppText(stringResource(R.string.meta_year, it), typography.meta, colors.textSecondary)
-        }
-        textbook.bookType?.let {
-            AppText(stringResource(R.string.meta_type, it), typography.meta, colors.textSecondary)
-        }
-        textbook.part?.let {
-            AppText(stringResource(R.string.meta_part, it), typography.meta, colors.textSecondary)
-        }
-        textbook.publisher?.let {
-            AppText(stringResource(R.string.meta_publisher, it), typography.meta, colors.textSecondary)
-        }
-        textbook.series?.let {
-            AppText(stringResource(R.string.meta_series, it), typography.meta, colors.textSecondary)
-        }
-        if (sourceDomain != null) {
-            AppText(
-                text = stringResource(R.string.task_source, sourceDomain),
-                style = typography.meta,
-                color = colors.textAccent,
-            )
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            if (textbook.authors.isNotEmpty()) {
+                AppText(
+                    text = stringResource(R.string.meta_authors, textbook.authors.joinToString(", ")),
+                    style = typography.body,
+                    color = colors.textSecondary,
+                )
+            }
+            textbook.year?.let {
+                AppText(stringResource(R.string.meta_year, it), typography.meta, colors.textSecondary)
+            }
+            textbook.bookType?.let {
+                AppText(stringResource(R.string.meta_type, it), typography.meta, colors.textSecondary)
+            }
+            textbook.part?.let {
+                AppText(stringResource(R.string.meta_part, it), typography.meta, colors.textSecondary)
+            }
+            textbook.publisher?.let {
+                AppText(stringResource(R.string.meta_publisher, it), typography.meta, colors.textSecondary)
+            }
+            textbook.series?.let {
+                AppText(stringResource(R.string.meta_series, it), typography.meta, colors.textSecondary)
+            }
+            if (sourceDomain != null) {
+                AppText(
+                    text = stringResource(R.string.task_source, sourceDomain),
+                    style = typography.meta,
+                    color = colors.textAccent,
+                )
+            }
         }
     }
 }

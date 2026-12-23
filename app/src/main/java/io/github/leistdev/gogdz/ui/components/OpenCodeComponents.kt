@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -106,7 +108,7 @@ fun OpenCodeButton(
             role = Role.Button,
             onClick = onClick,
         )
-        .padding(horizontal = 16.dp, vertical = 12.dp)
+        .padding(horizontal = 12.dp, vertical = 12.dp)
     Row(
         modifier = base,
         verticalAlignment = Alignment.CenterVertically,
@@ -116,10 +118,10 @@ fun OpenCodeButton(
             Image(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
                 colorFilter = ColorFilter.tint(contentColor),
             )
-            if (text.isNotEmpty()) Spacer(Modifier.width(8.dp))
+            if (text.isNotEmpty()) Spacer(Modifier.width(6.dp))
         }
         if (text.isNotEmpty()) {
             AppText(text = text, style = typography.button, color = contentColor)
@@ -373,13 +375,15 @@ fun OpenCodeChip(
             .background(if (selected) colors.selected else colors.surface)
             .border(1.dp, if (selected) colors.link else colors.border, RoundedCornerShape(50))
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         AppText(
             text = text,
             style = OpenCodeTheme.typography.button,
             color = if (selected) colors.heading else colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -394,6 +398,7 @@ fun OpenCodeTextField(
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
+    val focusManager = LocalFocusManager.current
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -408,6 +413,12 @@ fun OpenCodeTextField(
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Text,
             imeAction = imeAction,
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = { focusManager.clearFocus() },
+            onSearch = { focusManager.clearFocus() },
+            onGo = { focusManager.clearFocus() },
+            onSend = { focusManager.clearFocus() },
         ),
         decorationBox = { innerTextField ->
             Box(contentAlignment = Alignment.CenterStart) {

@@ -31,7 +31,7 @@ fun TextbookCard(
     val typography = OpenCodeTheme.typography
     OpenCodeCard(modifier = modifier, onClick = onOpen) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 0.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.Top) {
@@ -46,7 +46,7 @@ fun TextbookCard(
                 StarButton(isFavorite = isFavorite, onToggle = onToggleFavorite)
             }
             Column(
-                modifier = Modifier.padding(end = 10.dp),
+                modifier = Modifier.padding(end = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (textbook.authors.isNotEmpty()) {
