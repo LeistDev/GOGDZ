@@ -9,6 +9,7 @@ import io.github.leistdev.gogdz.domain.model.HistoryType
 import io.github.leistdev.gogdz.domain.model.TaskSummary
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.HistoryRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -21,6 +22,7 @@ class DefaultHistoryRepository(
     private val dao: HistoryDao,
     private val json: Json = JsonCodec.json,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val backgroundDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : HistoryRepository {
 
     override val continueTarget: Flow<ContinueTarget?> = dao.observeLatest().map { row ->
@@ -33,7 +35,7 @@ class DefaultHistoryRepository(
                 )
             }
         }
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(backgroundDispatcher)
 
     override val history: Flow<List<HistoryEntry>> = dao.observeAll().map { rows ->
         rows.mapNotNull { row ->
@@ -50,10 +52,10 @@ class DefaultHistoryRepository(
                 )
             }
         }
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(backgroundDispatcher)
 
     override suspend fun recordTextbook(textbook: Textbook) {
-        val textbookJson = withContext(Dispatchers.Default) { json.encodeToString(textbook) }
+        val textbookJson = withContext(backgroundDispatcher) { json.encodeToString(textbook) }
         dao.upsert(
             HistoryEntity(
                 key = "textbook:${textbook.id}",
@@ -70,7 +72,7 @@ class DefaultHistoryRepository(
     }
 
     override suspend fun recordTask(textbook: Textbook, task: TaskSummary) {
-        val textbookJson = withContext(Dispatchers.Default) { json.encodeToString(textbook) }
+        val textbookJson = withContext(backgroundDispatcher) { json.encodeToString(textbook) }
         dao.upsert(
             HistoryEntity(
                 key = "task:${task.id}",

@@ -16,6 +16,7 @@ import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import io.github.leistdev.gogdz.ui.common.UiError
 import io.github.leistdev.gogdz.ui.common.toUiError
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +50,7 @@ class TextbookViewModel(
     private val historyRepository: HistoryRepository,
     private val downloadManager: OfflineDownloadScheduler,
     private val textbookId: String,
+    private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private data class LoadState(
@@ -130,7 +132,7 @@ class TextbookViewModel(
                 val sections = offlineStructure ?: catalogRepository.getTaskStructure(source, textbook)
                 loadedSections = sections
                 // Подсчёт заданий и первичная сборка блоков сетки — в фоне.
-                val computed = withContext(Dispatchers.Default) {
+                val computed = withContext(computeDispatcher) {
                     val blocks = computeBlocks(sections, queryState.value)
                     ComputedSections(totalTasks = sections.tasksCount(), blocks = blocks)
                 }
@@ -149,8 +151,8 @@ class TextbookViewModel(
         val sections = loadedSections
         if (sections.isEmpty()) return
         blocksJob?.cancel()
-        blocksJob = viewModelScope.launch(Dispatchers.Default) {
-            blocksResult.value = computeBlocks(sections, value)
+        blocksJob = viewModelScope.launch {
+            blocksResult.value = withContext(computeDispatcher) { computeBlocks(sections, value) }
         }
     }
 

@@ -4,6 +4,7 @@ import io.github.leistdev.gogdz.data.FakeFavoritesDao
 import io.github.leistdev.gogdz.data.FakeHistoryDao
 import io.github.leistdev.gogdz.data.TestData
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +16,11 @@ class LibraryRepositoriesTest {
     @Test
     fun `favorites store snapshots and expose ids`() = runTest {
         var now = 10L
-        val repo = DefaultFavoritesRepository(FakeFavoritesDao(), clock = { now })
+        val repo = DefaultFavoritesRepository(
+            FakeFavoritesDao(),
+            clock = { now },
+            backgroundDispatcher = UnconfinedTestDispatcher(testScheduler),
+        )
 
         repo.addFavoriteTextbook(TestData.textbook)
         repo.addFavoriteTask(TestData.textbook, TestData.task1)
@@ -42,7 +47,11 @@ class LibraryRepositoriesTest {
     @Test
     fun `history records continue target and clears`() = runTest {
         var now = 0L
-        val repo = DefaultHistoryRepository(FakeHistoryDao(), clock = { now })
+        val repo = DefaultHistoryRepository(
+            FakeHistoryDao(),
+            clock = { now },
+            backgroundDispatcher = UnconfinedTestDispatcher(testScheduler),
+        )
 
         repo.recordTextbook(TestData.textbook)
         now = 10L
@@ -65,7 +74,11 @@ class LibraryRepositoriesTest {
     @Test
     fun `history keeps at most 50 latest entries`() = runTest {
         var now = 0L
-        val repo = DefaultHistoryRepository(FakeHistoryDao(), clock = { now })
+        val repo = DefaultHistoryRepository(
+            FakeHistoryDao(),
+            clock = { now },
+            backgroundDispatcher = UnconfinedTestDispatcher(testScheduler),
+        )
 
         repeat(60) { index ->
             now = index.toLong()

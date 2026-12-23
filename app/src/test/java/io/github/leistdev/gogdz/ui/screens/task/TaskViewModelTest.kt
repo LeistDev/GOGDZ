@@ -37,8 +37,14 @@ class TaskViewModelTest {
     }
     private val offline = FakeOfflineRepository()
     private val taskRepository = FakeTaskRepository()
-    private val favorites = DefaultFavoritesRepository(FakeFavoritesDao())
-    private val history = DefaultHistoryRepository(FakeHistoryDao())
+    private val favorites = DefaultFavoritesRepository(
+        dao = FakeFavoritesDao(),
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
+    private val history = DefaultHistoryRepository(
+        dao = FakeHistoryDao(),
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
     private val cachedFavoriteTasks = mutableListOf<Pair<Textbook, TaskSummary>>()
 
     private fun createViewModel(taskId: String = TestData.task1.id) = TaskViewModel(

@@ -20,7 +20,10 @@ class FavoritesViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val favorites = DefaultFavoritesRepository(FakeFavoritesDao())
+    private val favorites = DefaultFavoritesRepository(
+        dao = FakeFavoritesDao(),
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
     private val offline = FakeOfflineRepository()
     private val catalog = FakeCatalogRepository()
 

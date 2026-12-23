@@ -26,7 +26,10 @@ class SettingsViewModelTest {
     private val settings = FakeSettingsRepository()
     private val cache = FakeCacheRepository(size = 100L)
     private val historyDao = FakeHistoryDao()
-    private val history = DefaultHistoryRepository(historyDao)
+    private val history = DefaultHistoryRepository(
+        dao = historyDao,
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
     private val scheduler = FakeOfflineDownloadScheduler()
 
     private fun createViewModel() = SettingsViewModel(settings, cache, history, scheduler)

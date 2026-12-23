@@ -36,10 +36,16 @@ class TextbookViewModelTest {
     }
     private val offline = FakeOfflineRepository()
     private val favoritesDao = FakeFavoritesDao()
-    private val favorites = DefaultFavoritesRepository(favoritesDao)
+    private val favorites = DefaultFavoritesRepository(
+        dao = favoritesDao,
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
     private val settings = FakeSettingsRepository()
     private val scheduler = FakeOfflineDownloadScheduler()
-    private val history = DefaultHistoryRepository(FakeHistoryDao())
+    private val history = DefaultHistoryRepository(
+        dao = FakeHistoryDao(),
+        backgroundDispatcher = mainDispatcherRule.dispatcher,
+    )
 
     private fun createViewModel() = TextbookViewModel(
         catalogRepository = catalog,
@@ -50,6 +56,7 @@ class TextbookViewModelTest {
         historyRepository = history,
         downloadManager = scheduler,
         textbookId = TestData.textbook.id,
+        computeDispatcher = mainDispatcherRule.dispatcher,
     )
 
     @Test
