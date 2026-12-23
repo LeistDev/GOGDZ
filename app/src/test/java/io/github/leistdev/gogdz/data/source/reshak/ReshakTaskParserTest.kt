@@ -147,6 +147,7 @@ class ReshakTaskParserTest {
         assertTrue(text.contains("Art"))
         assertTrue(text.contains("b) Расположите слова в алфавитном порядке."))
         assertTrue(!text.contains("Решение #"))
+        assertTrue(!text.contains("нейросет"))
         assertEquals(
             SolutionBlock.Image("https://reshak.ru/reshebniki/english/5/spotlight/images/module1/a/1.png"),
             blocks[1],

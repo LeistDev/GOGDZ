@@ -44,28 +44,44 @@ object ReshakTaskParser {
 
         val article = doc.selectFirst("article.lcol")
         if (article != null) {
+            val result = mutableListOf<TaskSection>()
             val rootTasks = mutableListOf<TaskSummary>()
-            val sectionBuilders = mutableListOf<SectionBuilder>()
             val pendingTitles = mutableListOf<String>()
             var currentTitle: String? = null
             var currentTasks = mutableListOf<TaskSummary>()
 
-            fun flush() {
+            fun flushCurrent() {
                 if (currentTasks.isNotEmpty()) {
-                    sectionBuilders += SectionBuilder(
-                        id = "$baseId#s${sectionBuilders.size}",
+                    result += TaskSection(
+                        id = "$baseId#s${result.size}",
                         title = currentTitle,
-                        tasks = currentTasks.toMutableList(),
+                        tasks = currentTasks.toList(),
                     )
                     currentTasks = mutableListOf()
                 }
                 currentTitle = null
             }
 
+            fun flushRoot() {
+                if (rootTasks.isNotEmpty()) {
+                    result += TaskSection(
+                        id = "$baseId#r${result.size}",
+                        title = null,
+                        tasks = rootTasks.toList(),
+                    )
+                    rootTasks.clear()
+                }
+            }
+
             for (child in article.children()) {
                 when {
+                    child.normalName() == "br" -> {
+                        flushCurrent()
+                        pendingTitles.clear()
+                    }
                     child.hasClass("subtitle") -> {
-                        flush()
+                        flushCurrent()
+                        flushRoot()
                         val title = SourceText.cleanInline(child.text())
                         if (title.isNotEmpty()) pendingTitles += title
                     }
@@ -73,11 +89,12 @@ object ReshakTaskParser {
                         val tasks = child.select("a[href]").mapNotNull(::parseLink)
                         if (tasks.isEmpty()) continue
                         if (pendingTitles.isNotEmpty()) {
-                            flush()
+                            flushCurrent()
+                            flushRoot()
                             currentTitle = pendingTitles.joinToString(" ")
                             pendingTitles.clear()
-                        }
-                        if (currentTitle != null) {
+                            currentTasks += tasks
+                        } else if (currentTitle != null) {
                             currentTasks += tasks
                         } else {
                             rootTasks += tasks
@@ -85,16 +102,10 @@ object ReshakTaskParser {
                     }
                 }
             }
-            flush()
+            flushCurrent()
+            flushRoot()
 
-            if (rootTasks.isNotEmpty() || sectionBuilders.isNotEmpty()) {
-                val result = mutableListOf<TaskSection>()
-                if (rootTasks.isNotEmpty()) {
-                    result += TaskSection(id = "$baseId#root", title = null, tasks = rootTasks)
-                }
-                result += sectionBuilders.map { it.build() }
-                return result
-            }
+            if (result.isNotEmpty()) return result
 
             val allLinks = article.select("a[href]")
                 .mapNotNull(::parseLink)
@@ -396,8 +407,8 @@ object ReshakTaskParser {
     private fun isAiElement(el: Element): Boolean =
         el.hasClass("ai-standalone") ||
             el.hasClass("ai-analysis--solution") ||
-            el.hasClass("ai-solution-title") ||
-            el.selectFirst(".ai-analysis, .ai-solution-title") != null
+            el.hasClass("ai-analysis") ||
+            el.hasClass("ai-solution-title")
 
     private class SectionBuilder(
         val id: String,
