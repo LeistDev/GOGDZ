@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,8 +54,10 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.data.local.offline.OfflineFileStore
-import io.github.leistdev.gogdz.ui.theme.OpenCodeTheme
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import io.github.leistdev.gogdz.ui.theme.OpenCodeIcons
+import io.github.leistdev.gogdz.ui.theme.OpenCodeTheme
+import io.github.leistdev.gogdz.ui.theme.SwitchKind
 
 @Composable
 fun AppText(
@@ -85,12 +88,16 @@ fun OpenCodeButton(
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
+    val shape = RoundedCornerShape(OpenCodeTheme.shapes.button)
+    val legacy = OpenCodeTheme.uiStyle == UiStyle.LEGACY
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val background = when {
         !enabled -> colors.surfaceMuted
         primary -> if (pressed) colors.textAccent else colors.heading
-        else -> if (pressed) colors.selected else colors.surface
+        pressed -> colors.selected
+        legacy -> colors.surface
+        else -> colors.surfaceRaised
     }
     val contentColor = when {
         !enabled -> colors.iconMuted
@@ -99,8 +106,11 @@ fun OpenCodeButton(
     }
     val base = modifier
         .heightIn(min = 48.dp)
+        .clip(shape)
         .background(background)
-        .then(if (primary) Modifier else Modifier.border(1.dp, colors.border))
+        .then(
+            if (primary) Modifier else Modifier.border(1.dp, colors.border, shape),
+        )
         .clickable(
             interactionSource = interaction,
             indication = null,
@@ -139,12 +149,14 @@ fun OpenCodeIconButton(
     tint: Color? = null,
 ) {
     val colors = OpenCodeTheme.colors
+    val shape = RoundedCornerShape(OpenCodeTheme.shapes.iconButton)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier = modifier
             .size(48.dp)
-            .background(if (pressed) colors.selected else Color.Transparent)
+            .clip(shape)
+            .background(if (pressed) colors.pressedOverlay else Color.Transparent)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -158,7 +170,7 @@ fun OpenCodeIconButton(
             imageVector = icon,
             contentDescription = contentDescription,
             modifier = Modifier.size(24.dp),
-            colorFilter = ColorFilter.tint(tint ?: if (enabled) colors.heading else colors.iconMuted),
+            colorFilter = ColorFilter.tint(tint ?: if (enabled) colors.iconBase else colors.iconMuted),
         )
     }
 }
@@ -186,11 +198,12 @@ fun OpenCodeCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = OpenCodeTheme.colors
+    val shape = RoundedCornerShape(OpenCodeTheme.shapes.card)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val clickableModifier = if (onClick != null) {
         Modifier
-            .background(if (pressed) colors.selected else Color.Transparent)
+            .background(if (pressed) colors.pressedOverlay else Color.Transparent)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -203,8 +216,9 @@ fun OpenCodeCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clip(shape)
             .background(colors.surface)
-            .border(1.dp, colors.border)
+            .border(1.dp, colors.border, shape)
             .then(clickableModifier),
         content = content,
     )
@@ -216,7 +230,7 @@ fun HairlineDivider(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(OpenCodeTheme.colors.border),
+            .background(OpenCodeTheme.colors.borderMuted),
     )
 }
 
@@ -290,19 +304,24 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
 ) {
     val colors = OpenCodeTheme.colors
+    val shape = RoundedCornerShape(OpenCodeTheme.shapes.dialog)
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.scrim)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(shape)
                     .background(colors.surface)
-                    .border(1.dp, colors.borderStrong)
+                    .border(1.dp, colors.borderStrong, shape)
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -331,6 +350,7 @@ fun OpenCodeSwitch(
     modifier: Modifier = Modifier,
 ) {
     val colors = OpenCodeTheme.colors
+    val shapes = OpenCodeTheme.shapes
     Box(
         modifier = modifier
             .size(width = 48.dp, height = 48.dp)
@@ -342,20 +362,41 @@ fun OpenCodeSwitch(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = 40.dp, height = 24.dp)
-                .clip(RoundedCornerShape(50))
-                .background(if (checked) colors.link else colors.borderStrong),
-        ) {
+        if (shapes.switchKind == SwitchKind.LEGACY_PILL) {
             Box(
                 modifier = Modifier
-                    .align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
-                    .padding(3.dp)
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(if (checked) colors.onLink else colors.surface),
-            )
+                    .size(width = 40.dp, height = 24.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (checked) colors.switchOnTrack else colors.switchOffTrack),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
+                        .padding(3.dp)
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(if (checked) colors.switchOnThumb else colors.switchOffThumb),
+                )
+            }
+        } else {
+            val trackShape = RoundedCornerShape(shapes.switchTrack)
+            val thumbShape = RoundedCornerShape(shapes.switchThumb)
+            Box(
+                modifier = Modifier
+                    .size(width = 38.dp, height = 24.dp)
+                    .clip(trackShape)
+                    .background(if (checked) colors.switchOnTrack else colors.switchOffTrack)
+                    .border(1.dp, colors.switchOutline, trackShape),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
+                        .padding(3.dp)
+                        .size(18.dp)
+                        .clip(thumbShape)
+                        .background(if (checked) colors.switchOnThumb else colors.switchOffThumb),
+                )
+            }
         }
     }
 }
@@ -368,12 +409,15 @@ fun OpenCodeChip(
     modifier: Modifier = Modifier,
 ) {
     val colors = OpenCodeTheme.colors
+    val legacy = OpenCodeTheme.uiStyle == UiStyle.LEGACY
+    val shape = if (legacy) RoundedCornerShape(50) else RoundedCornerShape(OpenCodeTheme.shapes.chip)
+    val borderColor = if (legacy && selected) colors.link else colors.border
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(if (selected) colors.selected else colors.surface)
-            .border(1.dp, if (selected) colors.link else colors.border, RoundedCornerShape(50))
+            .border(1.dp, borderColor, shape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -398,18 +442,24 @@ fun OpenCodeTextField(
 ) {
     val colors = OpenCodeTheme.colors
     val typography = OpenCodeTheme.typography
+    val legacy = OpenCodeTheme.uiStyle == UiStyle.LEGACY
+    val shape = RoundedCornerShape(OpenCodeTheme.shapes.input)
     val focusManager = LocalFocusManager.current
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .heightIn(min = 48.dp)
+            .clip(shape)
             .background(colors.surfaceMuted)
-            .border(1.dp, colors.border)
+            .border(1.dp, if (focused && !legacy) colors.focus else colors.border, shape)
             .padding(horizontal = 12.dp, vertical = 13.dp),
+        interactionSource = interaction,
         textStyle = typography.body.copy(color = colors.heading),
         singleLine = true,
-        cursorBrush = SolidColor(colors.link),
+        cursorBrush = SolidColor(colors.focus),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Text,
             imeAction = imeAction,

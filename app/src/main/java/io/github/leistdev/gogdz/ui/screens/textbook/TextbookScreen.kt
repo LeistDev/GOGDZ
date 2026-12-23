@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -345,13 +346,15 @@ private fun OfflineControl(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(2.dp)
+                            .height(4.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
                             .background(colors.border),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(offline.progress.coerceIn(0.01f, 1f))
-                                .height(2.dp)
+                                .height(4.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
                                 .background(colors.heading),
                         )
                     }
