@@ -5,9 +5,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
+/**
+ * Визуальный стиль интерфейса.
+ * OPENCODE_V2 — OpenCode Desktop 2.6.6: слои v2, скруглённые панели и переключатели Desktop.
+ * LEGACY — прежний вид GOGDZ: острые углы, старая палитра и pill-переключатели.
+ */
+@Serializable
+enum class UiStyle { OPENCODE_V2, LEGACY }
+
 @Serializable
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val uiStyle: UiStyle = UiStyle.OPENCODE_V2,
     val autoDownloadFavoriteTextbooks: Boolean = true,
     val allowMobileDownloads: Boolean = false,
 )

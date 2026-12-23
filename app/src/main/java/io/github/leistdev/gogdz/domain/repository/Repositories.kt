@@ -14,6 +14,7 @@ import io.github.leistdev.gogdz.domain.model.TaskSection
 import io.github.leistdev.gogdz.domain.model.TaskSummary
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.model.ThemeMode
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import kotlinx.coroutines.flow.Flow
 
 interface CatalogRepository {
@@ -43,6 +44,7 @@ interface TaskRepository {
 interface SettingsRepository {
     val settings: Flow<AppSettings>
     suspend fun setThemeMode(mode: ThemeMode)
+    suspend fun setUiStyle(style: UiStyle)
     suspend fun setAutoDownloadFavoriteTextbooks(enabled: Boolean)
     suspend fun setAllowMobileDownloads(enabled: Boolean)
     suspend fun currentSettings(): AppSettings

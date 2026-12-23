@@ -24,6 +24,7 @@ import io.github.leistdev.gogdz.domain.model.TaskSection
 import io.github.leistdev.gogdz.domain.model.TaskSummary
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.model.ThemeMode
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import io.github.leistdev.gogdz.domain.repository.CacheRepository
 import io.github.leistdev.gogdz.domain.repository.CatalogRepository
 import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
@@ -293,6 +294,10 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         flow.value = flow.value.copy(themeMode = mode)
+    }
+
+    override suspend fun setUiStyle(style: UiStyle) {
+        flow.value = flow.value.copy(uiStyle = style)
     }
 
     override suspend fun setAutoDownloadFavoriteTextbooks(enabled: Boolean) {

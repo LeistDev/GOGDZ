@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
                 ThemeMode.LIGHT -> false
             }
-            OpenCodeTheme(darkTheme = darkTheme) {
+            OpenCodeTheme(darkTheme = darkTheme, uiStyle = settings.uiStyle) {
                 val colors = OpenCodeTheme.colors
                 // Фон и scrim свайп-навигации Wear по умолчанию чёрные; подменяем на фон темы OpenCode.
                 CompositionLocalProvider(
