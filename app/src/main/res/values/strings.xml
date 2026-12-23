@@ -9,7 +9,6 @@
     <string name="common_cancel">Отменить</string>
     <string name="common_delete">Удалить</string>
     <string name="common_clear">Очистить</string>
-    <string name="common_close">Закрыть</string>
 
     <!-- Ошибки -->
     <string name="error_network">Нет подключения к интернету</string>

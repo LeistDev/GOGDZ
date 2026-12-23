@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.ui.components.AppText
 import io.github.leistdev.gogdz.ui.components.NetworkImage
-import io.github.leistdev.gogdz.ui.components.OpenCodeIconButton
-import io.github.leistdev.gogdz.ui.theme.OpenCodeIcons
 import io.github.leistdev.gogdz.ui.theme.OpenCodeTheme
 
 @Composable
@@ -56,15 +54,6 @@ fun ImageViewer(
                 contentDescription = stringResource(R.string.task_image_description, page + 1),
             )
         }
-
-        OpenCodeIconButton(
-            icon = OpenCodeIcons.Close,
-            contentDescription = stringResource(R.string.common_close),
-            onClick = onClose,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 20.dp),
-        )
 
         if (images.size > 1) {
             AppText(
