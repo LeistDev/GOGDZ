@@ -14,11 +14,13 @@ import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import io.github.leistdev.gogdz.ui.common.UiError
 import io.github.leistdev.gogdz.ui.common.toUiError
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -78,7 +80,8 @@ class TextbooksViewModel(
                 )
             },
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TextbooksUiState())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TextbooksUiState())
 
     private val _events = Channel<TextbooksEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()

@@ -28,7 +28,7 @@ class DefaultTaskRepository(
 
     override suspend fun getOfflineTask(taskId: String): TaskDetail? {
         val row = offlineDao.getTaskByTaskId(taskId) ?: return null
-        return decodeTask(row.taskJson)
+        return withContext(Dispatchers.Default) { decodeTask(row.taskJson) }
     }
 
     override suspend fun getTask(source: Source, textbook: Textbook, task: TaskSummary): TaskDetail {
@@ -38,7 +38,11 @@ class DefaultTaskRepository(
 
         val key = taskCacheKey(task.id)
         val record = cacheDao.get(key)
-        val cached = record?.let { decodeTask(it.json) }
+        val cached = if (record != null) {
+            withContext(Dispatchers.Default) { decodeTask(record.json) }
+        } else {
+            null
+        }
         if (record != null && cached != null && clock() - record.updatedAt in 0 until taskTtlMs) {
             return cached
         }
@@ -50,7 +54,8 @@ class DefaultTaskRepository(
     }
 
     override suspend fun fetchOnlineTask(source: Source, textbook: Textbook, task: TaskSummary): TaskDetail {
-        val fresh = registry.require(source.id).getTask(textbook, task)
+        // Сеть и Jsoup-разбор страницы задания выполняются вне main thread.
+        val fresh = withContext(Dispatchers.IO) { registry.require(source.id).getTask(textbook, task) }
         val encoded = withContext(Dispatchers.Default) { json.encodeToString(fresh) }
         val now = clock()
         cacheDao.put(OnlineCacheEntity(taskCacheKey(task.id), encoded, now))
@@ -59,7 +64,7 @@ class DefaultTaskRepository(
         // которые доступны только онлайн, не подменяя локальные картинки.
         val offlineRow = offlineDao.getTaskByTaskId(task.id)
         if (offlineRow != null) {
-            val offline = decodeTask(offlineRow.taskJson)
+            val offline = withContext(Dispatchers.Default) { decodeTask(offlineRow.taskJson) }
             if (offline != null) {
                 val extraTitles = fresh.solutions.drop(1).map { it.title }
                 val updated = offline.copy(

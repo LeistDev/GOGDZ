@@ -11,6 +11,7 @@ import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.HistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -32,7 +33,7 @@ class DefaultHistoryRepository(
                 )
             }
         }
-    }
+    }.flowOn(Dispatchers.Default)
 
     override val history: Flow<List<HistoryEntry>> = dao.observeAll().map { rows ->
         rows.mapNotNull { row ->
@@ -49,7 +50,7 @@ class DefaultHistoryRepository(
                 )
             }
         }
-    }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun recordTextbook(textbook: Textbook) {
         val textbookJson = withContext(Dispatchers.Default) { json.encodeToString(textbook) }

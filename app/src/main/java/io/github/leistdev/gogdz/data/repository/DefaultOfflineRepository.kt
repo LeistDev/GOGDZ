@@ -9,8 +9,11 @@ import io.github.leistdev.gogdz.domain.model.OfflineTextbook
 import io.github.leistdev.gogdz.domain.model.TaskSection
 import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.OfflineRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 class DefaultOfflineRepository(
@@ -19,19 +22,22 @@ class DefaultOfflineRepository(
     private val json: Json = JsonCodec.json,
 ) : OfflineRepository {
 
-    override val offlineTextbooks: Flow<List<OfflineTextbook>> = dao.observeBooks().map { rows ->
-        rows.mapNotNull { it.toDomain(json) }
-    }
+    override val offlineTextbooks: Flow<List<OfflineTextbook>> = dao.observeBooks()
+        .map { rows -> rows.mapNotNull { it.toDomain(json) } }
+        .flowOn(Dispatchers.Default)
 
     override suspend fun getOfflineTextbook(textbookId: String): OfflineTextbook? =
-        dao.getBook(textbookId)?.toDomain(json)
+        withContext(Dispatchers.Default) { dao.getBook(textbookId)?.toDomain(json) }
 
     override suspend fun getOfflineStructure(textbookId: String): List<TaskSection>? {
         val jsonText = dao.getBook(textbookId)?.structureJson ?: return null
-        return try {
-            json.decodeFromString<List<TaskSection>>(jsonText)
-        } catch (_: Exception) {
-            null
+        // Большая структура (тысячи заданий) декодируется в фоне, а не на main thread.
+        return withContext(Dispatchers.Default) {
+            try {
+                json.decodeFromString<List<TaskSection>>(jsonText)
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 

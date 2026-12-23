@@ -45,23 +45,25 @@ class HtmlFetcher(
 ) : SourceHttpClient {
 
     private val cookieJar = MemoryCookieJar()
-    private val client: OkHttpClient = OkHttpClient.Builder()
-        .cookieJar(cookieJar)
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
-        .callTimeout(45, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .retryOnConnectionFailure(false)
-        .addInterceptor { chain ->
-            val request = chain.request().newBuilder()
-                .header("User-Agent", userAgent)
-                .header("Accept-Language", "ru-RU,ru;q=0.9")
-                .build()
-            chain.proceed(request)
-        }
-        .build()
+    private val client: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .cookieJar(cookieJar)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    .header("User-Agent", userAgent)
+                    .header("Accept-Language", "ru-RU,ru;q=0.9")
+                    .build()
+                chain.proceed(request)
+            }
+            .build()
+    }
 
     private val gates = ConcurrentHashMap<String, HostGate>()
 

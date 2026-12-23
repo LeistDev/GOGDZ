@@ -64,12 +64,16 @@ class OfflineTaskSaver(
                 when (block) {
                     is SolutionBlock.Text -> localBlocks += block
                     is SolutionBlock.Image -> {
-                        val expectedFile = fileStore.imageFile(imagesDir, block.url)
-                        if (expectedFile.exists() && expectedFile.length() > 0L) {
-                            localBlocks += SolutionBlock.Image(fileStore.localUri(expectedFile))
+                        val existingFile = withContext(Dispatchers.IO) {
+                            fileStore.imageFile(imagesDir, block.url).takeIf { it.exists() && it.length() > 0L }
+                        }
+                        if (existingFile != null) {
+                            localBlocks += SolutionBlock.Image(fileStore.localUri(existingFile))
                         } else {
-                            val bytes = http.fetchBytes(block.url)
-                            val written = fileStore.writeImage(imagesDir, block.url, bytes)
+                            val bytes = withContext(Dispatchers.IO) { http.fetchBytes(block.url) }
+                            val written = withContext(Dispatchers.IO) {
+                                fileStore.writeImage(imagesDir, block.url, bytes)
+                            }
                             downloadedBytes += bytes.size
                             localBlocks += SolutionBlock.Image(fileStore.localUri(written))
                         }

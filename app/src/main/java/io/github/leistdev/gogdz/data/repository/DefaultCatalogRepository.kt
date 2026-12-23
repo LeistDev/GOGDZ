@@ -57,15 +57,15 @@ class DefaultCatalogRepository(
 
     override suspend fun getCachedStructure(textbookId: String): List<TaskSection>? {
         val record = cacheDao.get("structure:$textbookId") ?: return null
-        return decodeOrNull(record.json)
+        return withContext(Dispatchers.Default) { decodeOrNull(record.json) }
     }
 
     override suspend fun getCachedTextbook(textbookId: String): Textbook? {
         cacheDao.get(snapshotKey(textbookId))?.let { record ->
-            decodeOrNull<Textbook>(record.json)?.let { return it }
+            withContext(Dispatchers.Default) { decodeOrNull<Textbook>(record.json) }?.let { return it }
         }
         offlineDao.getBook(textbookId)?.let { row ->
-            decodeOrNull<Textbook>(row.textbookJson)?.let { return it }
+            withContext(Dispatchers.Default) { decodeOrNull<Textbook>(row.textbookJson) }?.let { return it }
         }
         return null
     }
@@ -78,15 +78,20 @@ class DefaultCatalogRepository(
     private suspend inline fun <reified T> cached(
         key: String,
         ttlMs: Long,
-        fetch: suspend () -> T,
+        crossinline fetch: suspend () -> T,
     ): T {
         val record = cacheDao.get(key)
-        val decoded = record?.let { decodeOrNull<T>(it.json) }
+        val decoded = if (record != null) {
+            withContext(Dispatchers.Default) { decodeOrNull<T>(record.json) }
+        } else {
+            null
+        }
         if (record != null && decoded != null && clock() - record.updatedAt in 0 until ttlMs) {
             return decoded
         }
         return try {
-            val fresh = fetch()
+            // Сетевой запрос, декодирование страницы и Jsoup-разбор не должны блокировать main thread.
+            val fresh = withContext(Dispatchers.IO) { fetch() }
             val encoded = withContext(Dispatchers.Default) { json.encodeToString(fresh) }
             cacheDao.put(OnlineCacheEntity(key, encoded, clock()))
             fresh

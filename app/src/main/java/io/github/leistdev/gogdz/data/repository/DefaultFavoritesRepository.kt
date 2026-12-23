@@ -11,6 +11,7 @@ import io.github.leistdev.gogdz.domain.model.Textbook
 import io.github.leistdev.gogdz.domain.repository.FavoritesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -27,7 +28,7 @@ class DefaultFavoritesRepository(
             rows.mapNotNull { row ->
                 decodeTextbook(row.textbookJson)?.let { FavoriteTextbook(it, row.addedAt) }
             }
-        }
+        }.flowOn(Dispatchers.Default)
 
     override val favoriteTasks: Flow<List<FavoriteTask>> =
         dao.observeTasks().map { rows ->
@@ -43,13 +44,15 @@ class DefaultFavoritesRepository(
                     )
                 }
             }
-        }
+        }.flowOn(Dispatchers.Default)
 
     override val favoriteTextbookIds: Flow<Set<String>> =
         dao.observeTextbooks().map { rows -> rows.map { it.textbookId }.toSet() }
+            .flowOn(Dispatchers.Default)
 
     override val favoriteTaskIds: Flow<Set<String>> =
         dao.observeTasks().map { rows -> rows.map { it.taskId }.toSet() }
+            .flowOn(Dispatchers.Default)
 
     override suspend fun isTextbookFavorite(textbookId: String): Boolean = dao.countTextbook(textbookId) > 0
 
