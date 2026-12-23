@@ -35,6 +35,8 @@
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (applicationId `io.github.leistdev.gogdz.debug`).
 
+> Debug-сборка Compose заметно медленнее release (нет R8-оптимизации и AOT-профиля ART): на Galaxy Watch 7 холодный старт ~2 с и выше доля пропущенных кадров. Для оценки плавности и повседневного использования на часах ставьте подписанную release-сборку (`assembleRelease`).
+
 ### Проверка на реальных часах
 
 ```powershell
