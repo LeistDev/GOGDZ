@@ -101,8 +101,7 @@ object GdzRuTaskParser {
         val doc = Jsoup.parse(html, sourceUrl)
         val conditionElement = doc.selectFirst(".solution-card_condition .task__condition")
             ?: doc.selectFirst(".task__condition")
-            ?: throw SourceException.ParseError("Не найдено условие задания")
-        val condition = GdzRuText.extractWithLineBreaks(conditionElement)
+        val condition = conditionElement?.let { GdzRuText.extractWithLineBreaks(it) }.orEmpty()
         val path = GdzRuUrls.path(sourceUrl)
             ?: throw SourceException.ParseError("Некорректный адрес задания")
         val taskId = GdzRuUrls.taskId(path)
@@ -120,6 +119,12 @@ object GdzRuTaskParser {
                 title = editionTitle,
                 blocks = blocks,
             )
+        }
+
+        // У части рабочих тетрадей на источнике нет условия — только решение.
+        // Битая разметка определяется по отсутствию и условия, и классических решений.
+        if (conditionElement == null && solutions.isEmpty()) {
+            throw SourceException.ParseError("Не найдено условие задания")
         }
 
         return TaskDetail(

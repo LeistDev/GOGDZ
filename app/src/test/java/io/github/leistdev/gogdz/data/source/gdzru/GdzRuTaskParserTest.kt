@@ -151,4 +151,19 @@ class GdzRuTaskParserTest {
             )
         }
     }
+
+    @Test
+    fun `parseTask allows missing condition when workbook has a classic solution`() {
+        val url = "https://gdz.ru/class-1/muzyka/rabochaya-tetrad-kritskaya/4-s/"
+
+        val task = GdzRuTaskParser.parseTask(fixture("workbook-task.html"), url, "4")
+
+        assertEquals("", task.condition)
+        assertEquals(listOf("Решебник"), task.solutions.map { it.title })
+        assertEquals(
+            listOf(SolutionBlock.Image("https://gdz.ru/attachments/images/tasks/000/110/905/0000/workbook.jpg")),
+            task.solutions.single().blocks,
+        )
+        assertEquals("gdzru:/class-1/muzyka/rabochaya-tetrad-kritskaya/4-s/", task.id)
+    }
 }
