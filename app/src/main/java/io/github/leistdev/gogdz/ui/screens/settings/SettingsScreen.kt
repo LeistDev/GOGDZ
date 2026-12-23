@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.leistdev.gogdz.R
 import io.github.leistdev.gogdz.app.AppContainer
 import io.github.leistdev.gogdz.domain.model.ThemeMode
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import io.github.leistdev.gogdz.ui.common.viewModelFactory
 import io.github.leistdev.gogdz.ui.components.ScreenContentPadding
 import io.github.leistdev.gogdz.ui.components.WearLazyColumn
@@ -65,6 +66,7 @@ fun SettingsScreen(
         state = state,
         onBack = onBack,
         onSetTheme = viewModel::setTheme,
+        onSetUiStyle = viewModel::setUiStyle,
         onSetAutoDownload = viewModel::setAutoDownload,
         onSetMobileDownloads = viewModel::setAllowMobileDownloads,
         onClearCache = viewModel::clearCache,
@@ -79,6 +81,7 @@ fun SettingsContent(
     state: SettingsUiState,
     onBack: () -> Unit,
     onSetTheme: (ThemeMode) -> Unit,
+    onSetUiStyle: (UiStyle) -> Unit,
     onSetAutoDownload: (Boolean) -> Unit,
     onSetMobileDownloads: (Boolean) -> Unit,
     onClearCache: () -> Unit,
@@ -159,6 +162,25 @@ fun SettingsContent(
                     text = stringResource(R.string.theme_light),
                     selected = state.settings.themeMode == ThemeMode.LIGHT,
                     onClick = { onSetTheme(ThemeMode.LIGHT) },
+                )
+            }
+        }
+
+        item { SectionLabel(stringResource(R.string.settings_ui_style), Modifier.padding(horizontal = 4.dp)) }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OpenCodeChip(
+                    text = stringResource(R.string.ui_style_opencode),
+                    selected = state.settings.uiStyle == UiStyle.OPENCODE_V2,
+                    onClick = { onSetUiStyle(UiStyle.OPENCODE_V2) },
+                )
+                OpenCodeChip(
+                    text = stringResource(R.string.ui_style_legacy),
+                    selected = state.settings.uiStyle == UiStyle.LEGACY,
+                    onClick = { onSetUiStyle(UiStyle.LEGACY) },
                 )
             }
         }

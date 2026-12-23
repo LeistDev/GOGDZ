@@ -8,7 +8,9 @@ import io.github.leistdev.gogdz.data.FakeOfflineDownloadScheduler
 import io.github.leistdev.gogdz.data.FakeSettingsRepository
 import io.github.leistdev.gogdz.data.TestData
 import io.github.leistdev.gogdz.data.repository.DefaultHistoryRepository
+import io.github.leistdev.gogdz.domain.model.AppSettings
 import io.github.leistdev.gogdz.domain.model.ThemeMode
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import io.github.leistdev.gogdz.ui.awaitUntil
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -34,8 +36,14 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         viewModel.state.test {
             awaitUntil { it.cacheSizeBytes == 100L }
+            viewModel.setTheme(ThemeMode.LIGHT)
+            awaitUntil { it.settings.themeMode == ThemeMode.LIGHT }
             viewModel.setTheme(ThemeMode.DARK)
             awaitUntil { it.settings.themeMode == ThemeMode.DARK }
+            viewModel.setUiStyle(UiStyle.LEGACY)
+            awaitUntil { it.settings.uiStyle == UiStyle.LEGACY }
+            viewModel.setUiStyle(UiStyle.OPENCODE_V2)
+            awaitUntil { it.settings.uiStyle == UiStyle.OPENCODE_V2 }
             viewModel.setAutoDownload(false)
             awaitUntil { !it.settings.autoDownloadFavoriteTextbooks }
             viewModel.setAllowMobileDownloads(true)
@@ -45,6 +53,13 @@ class SettingsViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(ThemeMode.DARK, settings.flow.value.themeMode)
+    }
+
+    @Test
+    fun `default settings use dark theme and opencode v2 style`() {
+        val defaults = AppSettings()
+        assertEquals(ThemeMode.DARK, defaults.themeMode)
+        assertEquals(UiStyle.OPENCODE_V2, defaults.uiStyle)
     }
 
     @Test

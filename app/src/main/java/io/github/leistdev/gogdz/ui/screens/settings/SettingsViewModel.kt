@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.leistdev.gogdz.domain.model.AppSettings
 import io.github.leistdev.gogdz.domain.model.ThemeMode
+import io.github.leistdev.gogdz.domain.model.UiStyle
 import io.github.leistdev.gogdz.domain.repository.CacheRepository
 import io.github.leistdev.gogdz.domain.repository.HistoryRepository
 import io.github.leistdev.gogdz.domain.repository.OfflineDownloadScheduler
@@ -58,6 +59,10 @@ class SettingsViewModel(
 
     fun setTheme(mode: ThemeMode) {
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
+    }
+
+    fun setUiStyle(style: UiStyle) {
+        viewModelScope.launch { settingsRepository.setUiStyle(style) }
     }
 
     fun setAutoDownload(enabled: Boolean) {

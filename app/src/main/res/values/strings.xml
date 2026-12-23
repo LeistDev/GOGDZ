@@ -106,6 +106,9 @@
     <string name="settings_mobile_downloads">Скачивать по мобильной сети</string>
     <string name="settings_downloaded_textbooks">Скачанные учебники</string>
     <string name="settings_clear_cache">Очистить кэш</string>
+    <string name="settings_ui_style">Стиль интерфейса</string>
+    <string name="ui_style_opencode">OpenCode 2</string>
+    <string name="ui_style_legacy">Legacy</string>
     <string name="settings_clear_history">Очистить историю</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_cache_size">Занято: %1$s</string>
