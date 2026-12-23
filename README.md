@@ -65,6 +65,8 @@ adb logcat
 
 ## Release
 
+Готовый подписанный APK публикуется в [GitHub Releases](https://github.com/LeistDev/GOGDZ/releases). Скачайте `gogdz-<версия>.apk` и установите его на часы командой `adb install -r gogdz-<версия>.apk`, файл `SHA256SUMS.txt` поможет проверить контрольную сумму.
+
 Релиз собирается в GitHub Actions по тегу `vX.Y.Z` в формате SemVer, например `v0.1.0`. `VERSION_NAME` берётся из тега без `v`, а `VERSION_CODE` из номера запуска workflow. Подпись задаётся секретами репозитория `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` и `ANDROID_KEY_PASSWORD`. В GitHub Release прикрепляются `gogdz-<версия>.apk` и `SHA256SUMS.txt`. Если секреты не заданы, workflow завершается ошибкой и не публикует неподписанный APK.
 
 Локальная подпись задаётся файлом `keystore.properties` в корне. Этот файл есть в `.gitignore`.
