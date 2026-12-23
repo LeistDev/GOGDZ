@@ -2,8 +2,10 @@
 
 Неофициальный open-source клиент ГДЗ для **Wear OS** (часы работают самостоятельно, телефон не нужен).
 
-- Готовые решебники с **gdz.ru** без рекламы, трекеров и лишней вёрстки.
+- Готовые решебники без рекламы, трекеров и лишней вёрстки. Подключённые источники:
+  **gdz.ru** (эталон), **reshak.ru**, **euroki.org** (ОК ГДЗ) и **pomogalka.me**.
 - Каталог: решебник → класс (1–11) → предмет → учебник → задания → решение.
+  У каждого источника свои классы и предметы (например, reshak.ru — 3–11 классы, euroki.org — 2–11, pomogalka.me — 1–11).
 - Условие и классические решения нативно в Compose; AI-ответы и видеорешения источника не показываются.
 - Избранное (учебники и задания), история и «Продолжить».
 - Офлайн: автокэш просмотренного, избранные задания и полное скачивание избранного/выбранного учебника (все задания, условия и основное классическое решение с картинками).
@@ -76,7 +78,7 @@ io.github.leistdev.gogdz
 ├── app/                 AppContainer, навигация (SwipeDismissableNavHost, string-маршруты с кодированием id)
 ├── domain/              модели и контракты репозиториев (чистый Kotlin)
 ├── data/
-│   ├── source/          SourceAdapter, SourceRegistry, HtmlFetcher, gdzru-парсеры
+│   ├── source/          SourceAdapter, SourceRegistry, HtmlFetcher, gdzru/reshak/euroki/pomogalka-парсеры
 │   ├── repository/      каталог, задания, избранное, история, офлайн, кэш
 │   ├── local/           Room (кэш, офлайн-индекс, избранное, история), DataStore, файловый офлайн-стор
 │   ├── offline/         сохранение заданий и логика полной загрузки учебника
@@ -86,7 +88,8 @@ io.github.leistdev.gogdz
 ```
 
 - Парсеры и сетевой слой не зависят от Android UI и тестируются JVM-тестами на очищенных HTML-фикстурах и MockWebServer.
-- Детали источника и `robots.txt`: [`docs/sources/gdzru.md`](docs/sources/gdzru.md).
+- Детали источников и `robots.txt`: [`docs/sources/gdzru.md`](docs/sources/gdzru.md), [`docs/sources/reshak.md`](docs/sources/reshak.md), [`docs/sources/euroki.md`](docs/sources/euroki.md), [`docs/sources/pomogalka.md`](docs/sources/pomogalka.md).
+- Ограничение pomogalka.me: robots.txt запрещает `/img-res/`, поэтому картинки решений с этого пути не загружаются (текстовые решения и картинки из `/img/` работают).
 - Правила разработки и дизайн-система: [`AGENTS.md`](AGENTS.md).
 
 ## Технологии

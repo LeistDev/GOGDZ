@@ -134,7 +134,7 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 | ADB: подключение реальных Samsung Galaxy Watch 7, `adb devices`, unauthorized/offline, Wi-Fi debugging | `connecting-to-devices` (эмулятор не использовать; при отсутствии часов device-проверка не выполнена) |
 | Установка/сброс приложения, `adb install`, `pm clear`, `pm grant` | `installing-and-managing-apps` (только на реальных часах) |
 | Логи устройства, `adb logcat`, разбор падения | `extracting-logs-with-logcat` (эмулятор запрещён) |
-| Парсер gdz.ru, `SourceAdapter`, OkHttp/Jsoup, фикстуры, `robots.txt`, кэш, офлайн-загрузка, WorkManager | Спецскилла нет: `gogdz-project` + `AGENTS.md` §5.5–5.8; по сигналу `kotlin-api-design`/`kotlin-control-flow`/`kotlin-concurrency-and-flow` и тестовые скиллы; сборка — `android-cli` |
+| Парсеры источников (`gdz.ru`, `reshak.ru`, `euroki.org`, `pomogalka.me`), `SourceAdapter`, OkHttp/Jsoup, фикстуры, `robots.txt`, кэш, офлайн-загрузка, WorkManager | Спецскилла нет: `gogdz-project` + `AGENTS.md` §5.5–5.8; по сигналу `kotlin-api-design`/`kotlin-control-flow`/`kotlin-concurrency-and-flow` и тестовые скиллы; сборка — `android-cli` |
 | CI, релиз, подпись APK, GitHub Actions, тег `vX.Y.Z` | `gogdz-project` + `AGENTS.md` §8; `android-cli`, при необходимости `r8-analyzer`, `android-permissions-security` |
 | Документация, `AGENTS.md`, README, скиллы/правила | `gogdz-project` |
 
@@ -153,7 +153,7 @@ description: Use for any task in the GOGDZ Wear OS repository — implementing f
 ### Быстрые сценарии
 
 - **Новый экран Wear OS:** `gogdz-project` → `compose-state-and-effects` + `compose-component-design` → явно `wear-compose-m3` (API) → `kotlin-concurrency-and-flow` (если данные) → тестовые скиллы по типу теста (UI-тест запускается на реальных Samsung Galaxy Watch 7 через `adb`) → `android-cli` + `connecting-to-devices`/`installing-and-managing-apps` для сборки/установки на часы; preview не заменяет часы.
-- **Парсер gdz.ru:** `gogdz-project` + `AGENTS.md` §5.5–5.6 → `kotlin-control-flow`/`kotlin-api-design` (если модели) → `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` (JVM-тесты через Gradle) → `android-cli` для сборки.
+- **Парсер источника (gdz.ru, reshak.ru, euroki.org, pomogalka.me):** `gogdz-project` + `AGENTS.md` §5.5–5.6.1 + `docs/sources/<name>.md` → `kotlin-control-flow`/`kotlin-api-design` (если модели) → `choosing-what-to-test` + `configuring-junit4-on-android` + `testing-coroutines-with-runtest` + `picking-test-doubles` (JVM-тесты через Gradle) → `android-cli` для сборки.
 - **Офлайн-загрузка/WorkManager/уведомление:** `gogdz-project` → `kotlin-concurrency-and-flow` + `android-permissions-security` → тестовые скиллы → на реальных Samsung Galaxy Watch 7 через `adb`: `connecting-to-devices`, `installing-and-managing-apps`, `extracting-logs-with-logcat`; сборка — `android-cli`. Эмулятор/AVD не использовать.
 - **Лаги/рекомпозиции:** `gogdz-project` → `jetpack-compose-performance` + `compose-performance` → явно `wear-compose-m3` (Wear-списки) → `android-cli` для запуска/профилирования на реальных Samsung Galaxy Watch 7 через `adb` (не эмулятор); `anr-audit-and-fix` только при ANR.
 - **Релиз/R8:** `gogdz-project` + `AGENTS.md` §8 → `android-cli` → `r8-analyzer` (если нужен аудит R8/размера) → `android-permissions-security` (если манифест). CI без эмулятора: только JVM unit-тесты, lint и сборка.
