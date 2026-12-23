@@ -206,7 +206,7 @@ private fun HomeMenuRow(
         Spacer(Modifier.width(8.dp))
         AppText(
             text = text,
-            style = OpenCodeTheme.typography.button,
+            style = OpenCodeTheme.typography.body,
             color = colors.heading,
             modifier = Modifier.weight(1f),
             maxLines = 1,
