@@ -104,7 +104,11 @@ fun TextbooksContent(
             state.loading -> item { LoadingContent(Modifier.padding(12.dp)) }
             state.error != null -> item { ErrorState(message = state.error.text(), onRetry = onRetry) }
             state.items.isEmpty() -> item { EmptyState(stringResource(R.string.textbooks_empty)) }
-            else -> items(state.items.size) { index ->
+            else -> items(
+                count = state.items.size,
+                key = { index -> state.items[index].textbook.id },
+                contentType = { "textbook" },
+            ) { index ->
                 val item = state.items[index]
                 TextbookCard(
                     textbook = item.textbook,

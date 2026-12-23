@@ -90,7 +90,11 @@ fun SubjectsContent(
         when {
             state.loading -> item { LoadingContent(Modifier.padding(12.dp)) }
             state.error != null -> item { ErrorState(message = state.error.text(), onRetry = onRetry) }
-            else -> items(state.subjects.size) { index ->
+            else -> items(
+                count = state.subjects.size,
+                key = { index -> state.subjects[index].id },
+                contentType = { "subject" },
+            ) { index ->
                 val subject = state.subjects[index]
                 OpenCodeCard(onClick = { onOpenSubject(subject) }) {
                     Row(

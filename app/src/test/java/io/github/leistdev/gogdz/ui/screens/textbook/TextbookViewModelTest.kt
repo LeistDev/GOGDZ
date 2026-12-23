@@ -83,7 +83,10 @@ class TextbookViewModelTest {
         viewModel.state.test {
             awaitUntil { !it.loading && it.hasTaskRows }
             viewModel.onFilterChange("1.2")
-            val filtered = awaitUntil { it.filterQuery == "1.2" && it.blocks.any { b -> b is TextbookBlock.TaskRow } }
+            val filtered = awaitUntil { state ->
+                state.filterQuery == "1.2" &&
+                    state.blocks.filterIsInstance<TextbookBlock.TaskRow>().sumOf { it.tasks.size } == 1
+            }
             assertEquals(1, filtered.blocks.filterIsInstance<TextbookBlock.TaskRow>().sumOf { it.tasks.size })
             assertEquals("1.2", filtered.blocks.filterIsInstance<TextbookBlock.TaskRow>().single().tasks.single().label)
             viewModel.onFilterChange("нет такого")

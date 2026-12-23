@@ -204,7 +204,16 @@ fun TaskContent(
                             modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
-                    else -> items(selectedVariant.blocks.size) { blockIndex ->
+                    else -> items(
+                        count = selectedVariant.blocks.size,
+                        key = { blockIndex -> "${selectedVariant.id}:$blockIndex" },
+                        contentType = { blockIndex ->
+                            when (selectedVariant.blocks[blockIndex]) {
+                                is SolutionBlock.Text -> "solution-text"
+                                is SolutionBlock.Image -> "solution-image"
+                            }
+                        },
+                    ) { blockIndex ->
                         when (val block = selectedVariant.blocks[blockIndex]) {
                             is SolutionBlock.Text -> AppText(
                                 text = block.text,

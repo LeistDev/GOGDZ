@@ -80,14 +80,14 @@ class TaskFilterTest {
 
         assertEquals(
             listOf(
-                TextbookBlock.Header("Глава 1", 0),
-                TextbookBlock.TaskRow(listOf(task("1.1"), task("1.2"))),
-                TextbookBlock.Header("§ 1", 1),
-                TextbookBlock.TaskRow(listOf(task("1.10"), task("2.1"))),
-                TextbookBlock.Header("Подраздел", 2),
-                TextbookBlock.TaskRow(listOf(task("1.2.1"))),
-                TextbookBlock.Header("Глава 2", 0),
-                TextbookBlock.TaskRow(listOf(task("3.1"))),
+                TextbookBlock.Header("chapter-1", "Глава 1", 0),
+                TextbookBlock.TaskRow("chapter-1#0", listOf(task("1.1"), task("1.2"))),
+                TextbookBlock.Header("p-1", "§ 1", 1),
+                TextbookBlock.TaskRow("p-1#0", listOf(task("1.10"), task("2.1"))),
+                TextbookBlock.Header("sub-1", "Подраздел", 2),
+                TextbookBlock.TaskRow("sub-1#0", listOf(task("1.2.1"))),
+                TextbookBlock.Header("chapter-2", "Глава 2", 0),
+                TextbookBlock.TaskRow("chapter-2#0", listOf(task("3.1"))),
             ),
             blocks,
         )
@@ -106,8 +106,8 @@ class TaskFilterTest {
 
         assertEquals(
             listOf(
-                TextbookBlock.TaskRow(listOf(task("1"), task("2"))),
-                TextbookBlock.TaskRow(listOf(task("3"))),
+                TextbookBlock.TaskRow("root#0", listOf(task("1"), task("2"))),
+                TextbookBlock.TaskRow("root#1", listOf(task("3"))),
             ),
             blocks,
         )

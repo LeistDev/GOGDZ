@@ -76,7 +76,11 @@ fun GradesContent(
         when {
             state.loading -> item { LoadingContent(Modifier.padding(12.dp)) }
             state.error != null -> item { ErrorState(message = state.error.text(), onRetry = onRetry) }
-            else -> items(state.grades.size) { index ->
+            else -> items(
+                count = state.grades.size,
+                key = { index -> state.grades[index].id },
+                contentType = { "grade" },
+            ) { index ->
                 val grade = state.grades[index]
                 OpenCodeCard(onClick = { onOpenGrade(grade) }) {
                     Row(

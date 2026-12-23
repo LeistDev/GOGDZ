@@ -2,11 +2,24 @@ package io.github.leistdev.gogdz.ui.screens.textbook
 
 import io.github.leistdev.gogdz.domain.model.TaskSection
 import io.github.leistdev.gogdz.domain.model.TaskSummary
-import io.github.leistdev.gogdz.domain.model.flattenTasks
 
 sealed interface TextbookBlock {
-    data class Header(val title: String, val level: Int) : TextbookBlock
-    data class TaskRow(val tasks: List<TaskSummary>) : TextbookBlock
+    val key: String
+
+    data class Header(
+        val id: String,
+        val title: String,
+        val level: Int,
+    ) : TextbookBlock {
+        override val key: String get() = "h:$id"
+    }
+
+    data class TaskRow(
+        val id: String,
+        val tasks: List<TaskSummary>,
+    ) : TextbookBlock {
+        override val key: String get() = "r:$id"
+    }
 }
 
 /**
@@ -48,12 +61,25 @@ fun filterTaskSections(sections: List<TaskSection>, query: String): List<TaskSec
 fun buildTextbookBlocks(sections: List<TaskSection>): List<TextbookBlock> {
     val blocks = mutableListOf<TextbookBlock>()
     fun visit(section: TaskSection, level: Int) {
-        section.title?.takeIf { it.isNotBlank() }?.let { blocks += TextbookBlock.Header(it, level) }
-        section.tasks.chunked(2).forEach { blocks += TextbookBlock.TaskRow(it) }
+        section.title?.takeIf { it.isNotBlank() }?.let {
+            blocks += TextbookBlock.Header(id = section.id, title = it, level = level)
+        }
+        section.tasks.chunked(2).forEachIndexed { index, chunk ->
+            blocks += TextbookBlock.TaskRow(id = "${section.id}#$index", tasks = chunk)
+        }
         section.sections.forEach { visit(it, level + 1) }
     }
     sections.forEach { visit(it, 0) }
     return blocks
 }
 
-fun List<TaskSection>.tasksCount(): Int = flattenTasks().size
+/** Считает задания рекурсивно, без создания промежуточного плоского списка. */
+fun List<TaskSection>.tasksCount(): Int {
+    var count = 0
+    fun visit(section: TaskSection) {
+        count += section.tasks.size
+        section.sections.forEach(::visit)
+    }
+    forEach(::visit)
+    return count
+}

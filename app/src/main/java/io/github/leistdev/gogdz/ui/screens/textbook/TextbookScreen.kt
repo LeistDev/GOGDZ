@@ -216,7 +216,16 @@ fun TextbookContent(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
                 )
             }
-            else -> items(state.blocks.size) { index ->
+            else -> items(
+                count = state.blocks.size,
+                key = { index -> state.blocks[index].key },
+                contentType = { index ->
+                    when (state.blocks[index]) {
+                        is TextbookBlock.Header -> "header"
+                        is TextbookBlock.TaskRow -> "row"
+                    }
+                },
+            ) { index ->
                 when (val block = state.blocks[index]) {
                     is TextbookBlock.Header -> AppText(
                         text = block.title,

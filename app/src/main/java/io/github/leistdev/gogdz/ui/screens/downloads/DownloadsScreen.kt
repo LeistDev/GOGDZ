@@ -101,7 +101,11 @@ fun DownloadsContent(
         if (state.items.isEmpty()) {
             item { EmptyState(stringResource(R.string.downloads_empty)) }
         } else {
-            items(state.items.size) { index ->
+            items(
+                count = state.items.size,
+                key = { index -> state.items[index].textbook.id },
+                contentType = { "downloaded-textbook" },
+            ) { index ->
                 val item = state.items[index]
                 DownloadedBookCard(
                     item = item,

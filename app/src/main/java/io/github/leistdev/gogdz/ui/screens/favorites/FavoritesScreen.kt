@@ -121,7 +121,11 @@ fun FavoritesContent(
             if (state.textbooks.isEmpty()) {
                 item { EmptyState(stringResource(R.string.favorites_empty)) }
             } else {
-                items(state.textbooks.size) { index ->
+                items(
+                    count = state.textbooks.size,
+                    key = { index -> state.textbooks[index].textbook.id },
+                    contentType = { "favorite-textbook" },
+                ) { index ->
                     val favorite = state.textbooks[index]
                     TextbookCard(
                         textbook = favorite.textbook,
@@ -136,7 +140,11 @@ fun FavoritesContent(
             if (state.tasks.isEmpty()) {
                 item { EmptyState(stringResource(R.string.favorites_empty)) }
             } else {
-                items(state.tasks.size) { index ->
+                items(
+                    count = state.tasks.size,
+                    key = { index -> state.tasks[index].taskId },
+                    contentType = { "favorite-task" },
+                ) { index ->
                     val favorite = state.tasks[index]
                     OpenCodeCard(onClick = { onOpenTask(favorite) }) {
                         Row(

@@ -128,7 +128,11 @@ fun HomeContent(
             }
         }
 
-        items(sources.size) { index ->
+        items(
+            count = sources.size,
+            key = { index -> sources[index].id.value },
+            contentType = { "source" },
+        ) { index ->
             val source = sources[index]
             OpenCodeCard(onClick = { onOpenSource(source.id.value) }) {
                 Row(

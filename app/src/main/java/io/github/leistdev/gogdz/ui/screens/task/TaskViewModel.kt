@@ -16,7 +16,9 @@ import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.TaskRepository
 import io.github.leistdev.gogdz.ui.common.UiError
 import io.github.leistdev.gogdz.ui.common.toUiError
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,7 +94,7 @@ class TaskViewModel(
                 } catch (_: SourceException) {
                     emptyList()
                 }
-            structureTasks = structure.flattenTasks()
+            structureTasks = withContext(Dispatchers.Default) { structure.flattenTasks() }
 
             val summary = structureTasks.firstOrNull { it.id == taskId }
                 ?: taskRepository.getOfflineTask(taskId)?.let { offline ->

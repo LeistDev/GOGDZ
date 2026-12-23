@@ -16,6 +16,8 @@ import io.github.leistdev.gogdz.domain.repository.OfflineRepository
 import io.github.leistdev.gogdz.domain.repository.SettingsRepository
 import io.github.leistdev.gogdz.ui.common.UiError
 import io.github.leistdev.gogdz.ui.common.toUiError
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class TextbookUiState(
     val loading: Boolean = true,
@@ -48,36 +51,49 @@ class TextbookViewModel(
     private val textbookId: String,
 ) : ViewModel() {
 
-    private data class ContentState(
+    private data class LoadState(
         val loading: Boolean = true,
         val textbook: Textbook? = null,
         val sourceDomain: String? = null,
-        val sections: List<TaskSection> = emptyList(),
-        val filterQuery: String = "",
+        val totalTasks: Int = 0,
         val error: UiError? = null,
     )
 
-    private val content = MutableStateFlow(ContentState())
+    private data class BlocksInput(
+        val sections: List<TaskSection>,
+        val query: String,
+    )
+
+    private data class BlocksResult(
+        val blocks: List<TextbookBlock> = emptyList(),
+        val hasTaskRows: Boolean = false,
+    )
+
+    private val loadState = MutableStateFlow(LoadState())
+    private val queryState = MutableStateFlow("")
+    private val blocksResult = MutableStateFlow(BlocksResult())
+    private var blocksJob: Job? = null
+    private var loadedSections: List<TaskSection> = emptyList()
 
     val state: StateFlow<TextbookUiState> = combine(
-        content,
+        loadState,
+        blocksResult,
+        queryState,
         favoritesRepository.favoriteTextbookIds,
         offlineRepository.offlineTextbooks,
-    ) { current, favoriteIds, offlineBooks ->
-        val filtered = filterTaskSections(current.sections, current.filterQuery)
-        val blocks = buildTextbookBlocks(filtered)
-        val book = current.textbook
+    ) { load, blocks, query, favoriteIds, offlineBooks ->
+        val book = load.textbook
         TextbookUiState(
-            loading = current.loading,
+            loading = load.loading,
             textbook = book,
-            sourceDomain = current.sourceDomain,
-            blocks = blocks,
-            filterQuery = current.filterQuery,
-            totalTasks = current.sections.tasksCount(),
-            hasTaskRows = blocks.any { it is TextbookBlock.TaskRow },
+            sourceDomain = load.sourceDomain,
+            blocks = blocks.blocks,
+            filterQuery = query,
+            totalTasks = load.totalTasks,
+            hasTaskRows = blocks.hasTaskRows,
             isFavorite = book != null && book.id in favoriteIds,
             offline = offlineBooks.firstOrNull { it.textbook.id == book?.id },
-            error = current.error,
+            error = load.error,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TextbookUiState())
 
@@ -86,19 +102,23 @@ class TextbookViewModel(
     }
 
     fun load() {
+        blocksJob?.cancel()
         viewModelScope.launch {
-            content.update { it.copy(loading = true, error = null) }
-            val textbook = content.value.textbook ?: catalogRepository.getCachedTextbook(textbookId)
+            loadState.update { it.copy(loading = true, error = null) }
+            val textbook = loadState.value.textbook ?: catalogRepository.getCachedTextbook(textbookId)
             if (textbook == null) {
-                content.update { it.copy(loading = false, error = UiError.NOT_FOUND) }
+                loadedSections = emptyList()
+                blocksResult.value = BlocksResult()
+                loadState.update { it.copy(loading = false, error = UiError.NOT_FOUND, totalTasks = 0) }
                 return@launch
             }
             val source = registry.sources().firstOrNull { it.id == textbook.sourceId }
             if (source == null) {
-                content.update { it.copy(textbook = textbook, loading = false, error = UiError.NOT_FOUND) }
+                loadedSections = emptyList()
+                loadState.update { it.copy(textbook = textbook, loading = false, error = UiError.NOT_FOUND) }
                 return@launch
             }
-            content.update { it.copy(textbook = textbook, sourceDomain = source.domain) }
+            loadState.update { it.copy(textbook = textbook, sourceDomain = source.domain) }
             try {
                 historyRepository.recordTextbook(textbook)
                 val offlineBook = offlineRepository.getOfflineTextbook(textbook.id)
@@ -108,19 +128,45 @@ class TextbookViewModel(
                     null
                 }
                 val sections = offlineStructure ?: catalogRepository.getTaskStructure(source, textbook)
-                content.update { it.copy(loading = false, sections = sections, error = null) }
+                loadedSections = sections
+                // Подсчёт заданий и первичная сборка блоков сетки — в фоне.
+                val computed = withContext(Dispatchers.Default) {
+                    val blocks = computeBlocks(sections, queryState.value)
+                    ComputedSections(totalTasks = sections.tasksCount(), blocks = blocks)
+                }
+                blocksResult.value = computed.blocks
+                loadState.update { it.copy(loading = false, totalTasks = computed.totalTasks, error = null) }
             } catch (e: SourceException) {
-                content.update { it.copy(loading = false, error = e.toUiError()) }
+                loadedSections = emptyList()
+                loadState.update { it.copy(loading = false, error = e.toUiError()) }
             }
         }
     }
 
     fun onFilterChange(value: String) {
-        content.update { it.copy(filterQuery = value) }
+        // Строка фильтра обновляется сразу (чтобы не терять ввод), сетка — после фонового пересчёта.
+        queryState.value = value
+        val sections = loadedSections
+        if (sections.isEmpty()) return
+        blocksJob?.cancel()
+        blocksJob = viewModelScope.launch(Dispatchers.Default) {
+            blocksResult.value = computeBlocks(sections, value)
+        }
+    }
+
+    private data class ComputedSections(
+        val totalTasks: Int,
+        val blocks: BlocksResult,
+    )
+
+    private fun computeBlocks(sections: List<TaskSection>, query: String): BlocksResult {
+        val filtered = filterTaskSections(sections, query)
+        val blocks = buildTextbookBlocks(filtered)
+        return BlocksResult(blocks = blocks, hasTaskRows = blocks.any { it is TextbookBlock.TaskRow })
     }
 
     fun toggleFavorite() {
-        val textbook = content.value.textbook ?: return
+        val textbook = loadState.value.textbook ?: return
         viewModelScope.launch {
             if (favoritesRepository.isTextbookFavorite(textbook.id)) {
                 favoritesRepository.removeFavoriteTextbook(textbook.id)
@@ -134,28 +180,28 @@ class TextbookViewModel(
     }
 
     fun requestDownload() {
-        val textbook = content.value.textbook ?: return
+        val textbook = loadState.value.textbook ?: return
         viewModelScope.launch {
             downloadManager.requestDownload(textbook)
         }
     }
 
     fun retryDownload() {
-        val textbook = content.value.textbook ?: return
+        val textbook = loadState.value.textbook ?: return
         viewModelScope.launch {
             downloadManager.requestDownload(textbook, replace = true)
         }
     }
 
     fun cancelDownload() {
-        val textbook = content.value.textbook ?: return
+        val textbook = loadState.value.textbook ?: return
         viewModelScope.launch {
             downloadManager.cancelDownload(textbook.id)
         }
     }
 
     fun deleteDownload() {
-        val textbook = content.value.textbook ?: return
+        val textbook = loadState.value.textbook ?: return
         viewModelScope.launch {
             downloadManager.deleteTextbook(textbook.id)
         }
