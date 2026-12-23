@@ -108,7 +108,7 @@ fun OpenCodeButton(
             role = Role.Button,
             onClick = onClick,
         )
-        .padding(horizontal = 12.dp, vertical = 12.dp)
+        .padding(horizontal = 10.dp, vertical = 12.dp)
     Row(
         modifier = base,
         verticalAlignment = Alignment.CenterVertically,
@@ -121,7 +121,7 @@ fun OpenCodeButton(
                 modifier = Modifier.size(16.dp),
                 colorFilter = ColorFilter.tint(contentColor),
             )
-            if (text.isNotEmpty()) Spacer(Modifier.width(6.dp))
+            if (text.isNotEmpty()) Spacer(Modifier.width(4.dp))
         }
         if (text.isNotEmpty()) {
             AppText(text = text, style = typography.button, color = contentColor)
@@ -333,7 +333,7 @@ fun OpenCodeSwitch(
     val colors = OpenCodeTheme.colors
     Box(
         modifier = modifier
-            .size(width = 56.dp, height = 48.dp)
+            .size(width = 48.dp, height = 48.dp)
             .toggleable(
                 value = checked,
                 role = Role.Switch,

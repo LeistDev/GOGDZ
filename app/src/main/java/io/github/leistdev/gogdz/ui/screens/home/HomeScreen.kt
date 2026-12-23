@@ -117,8 +117,6 @@ fun HomeContent(
                             text = continueTarget.textbook.title,
                             style = typography.section,
                             color = colors.heading,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.height(4.dp))
                         val subtitle = continueTarget.taskLabel
@@ -196,16 +194,16 @@ private fun HomeMenuRow(
 ) {
     val colors = OpenCodeTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
             colorFilter = ColorFilter.tint(colors.textSecondary),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         AppText(
             text = text,
             style = OpenCodeTheme.typography.button,
@@ -217,7 +215,7 @@ private fun HomeMenuRow(
         Image(
             imageVector = OpenCodeIcons.ChevronRight,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(16.dp),
             colorFilter = ColorFilter.tint(colors.textSecondary),
         )
     }

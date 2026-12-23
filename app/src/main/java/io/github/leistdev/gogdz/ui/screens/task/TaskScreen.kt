@@ -169,14 +169,16 @@ fun TaskContent(
                     }
                 }
 
-                item { SectionLabel(stringResource(R.string.task_condition), Modifier.padding(horizontal = 4.dp)) }
-                item {
-                    AppText(
-                        text = detail.condition,
-                        style = typography.bodyLarge,
-                        color = colors.textPrimary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
+                if (detail.condition.isNotBlank()) {
+                    item { SectionLabel(stringResource(R.string.task_condition), Modifier.padding(horizontal = 4.dp)) }
+                    item {
+                        AppText(
+                            text = detail.condition,
+                            style = typography.bodyLarge,
+                            color = colors.textPrimary,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    }
                 }
 
                 item { SectionLabel(stringResource(R.string.task_solution), Modifier.padding(horizontal = 4.dp)) }

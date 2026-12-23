@@ -76,6 +76,7 @@
     <string name="filter_hint">Номер задания</string>
     <string name="filter_clear">Очистить фильтр</string>
     <string name="textbook_nothing_found">Ничего не найдено</string>
+    <string name="textbook_no_tasks">Здесь пока нет заданий</string>
 
     <!-- Задание -->
     <string name="task_default_title">Задание</string>

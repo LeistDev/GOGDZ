@@ -40,8 +40,6 @@ fun TextbookCard(
                     style = typography.section,
                     color = colors.heading,
                     modifier = Modifier.weight(1f).padding(top = 4.dp),
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 StarButton(isFavorite = isFavorite, onToggle = onToggleFavorite)
             }

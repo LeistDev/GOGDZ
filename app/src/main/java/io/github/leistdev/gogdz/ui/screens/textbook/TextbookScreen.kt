@@ -165,33 +165,35 @@ fun TextbookContent(
                     onToggleFavorite = onToggleFavorite,
                 )
             }
-            item {
-                OfflineControl(
-                    offline = state.offline,
-                    onDownload = onDownload,
-                    onRetry = onRetryDownload,
-                    onCancel = onCancelDownload,
-                    onDeleteRequest = { showDeleteConfirm = true },
-                )
-            }
-            item { SectionLabel(pluralStringResource(R.plurals.tasks_total, state.totalTasks, state.totalTasks)) }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OpenCodeTextField(
-                        value = state.filterQuery,
-                        onValueChange = onFilterChange,
-                        placeholder = stringResource(R.string.filter_hint),
-                        modifier = Modifier.weight(1f),
+            if (!state.loading && state.error == null && state.totalTasks > 0) {
+                item {
+                    OfflineControl(
+                        offline = state.offline,
+                        onDownload = onDownload,
+                        onRetry = onRetryDownload,
+                        onCancel = onCancelDownload,
+                        onDeleteRequest = { showDeleteConfirm = true },
                     )
-                    if (state.filterQuery.isNotEmpty()) {
-                        OpenCodeIconButton(
-                            icon = OpenCodeIcons.Close,
-                            contentDescription = stringResource(R.string.filter_clear),
-                            onClick = { onFilterChange("") },
+                }
+                item { SectionLabel(pluralStringResource(R.plurals.tasks_total, state.totalTasks, state.totalTasks)) }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OpenCodeTextField(
+                            value = state.filterQuery,
+                            onValueChange = onFilterChange,
+                            placeholder = stringResource(R.string.filter_hint),
+                            modifier = Modifier.weight(1f),
                         )
+                        if (state.filterQuery.isNotEmpty()) {
+                            OpenCodeIconButton(
+                                icon = OpenCodeIcons.Close,
+                                contentDescription = stringResource(R.string.filter_clear),
+                                onClick = { onFilterChange("") },
+                            )
+                        }
                     }
                 }
             }
@@ -200,9 +202,14 @@ fun TextbookContent(
         when {
             state.loading -> item { LoadingContent(Modifier.padding(12.dp)) }
             state.error != null -> item { ErrorState(message = state.error.text(), onRetry = onRetry) }
-            textbook != null && !state.hasTaskRows -> item {
+            textbook != null && !state.loading && !state.hasTaskRows -> item {
+                val message = if (state.totalTasks == 0 && state.filterQuery.isBlank()) {
+                    stringResource(R.string.textbook_no_tasks)
+                } else {
+                    stringResource(R.string.textbook_nothing_found)
+                }
                 AppText(
-                    text = stringResource(R.string.textbook_nothing_found),
+                    text = message,
                     style = typography.body,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
